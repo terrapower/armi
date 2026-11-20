@@ -120,8 +120,14 @@ docs = [
 [project.scripts]
 armi = "armi.__main__:main"
 
-[tool.setuptools.packages]
-find = {}
+[tool.setuptools.packages.find]
+include = ["armi*"]
+exclude = [
+    "armi.tests",
+    "armi.tests.*",
+    "armi.*.tests",
+    "armi.*.tests.*",
+]
 
 
 #######################################################################
@@ -229,12 +235,6 @@ filterwarnings = [
 ]
 
 [tool.coverage.run]
-exclude_also = [
-    "armi/cli/gridGui.py",
-    "armi/utils/gridEditor.py",
-    "armi/utils/tests/test_gridGui.py",
-    "venv/",
-    ]
 source = ["armi"]
 parallel = true
 # Change default .coverage file to something that doesn't have a dot because some Windows services can't handle dots.
@@ -275,46 +275,6 @@ ignore_errors = true
 #######################################################################
 [tool.setuptools.package-data]
 armi = [
-    "bookkeeping/tests/armiRunSmallest-A0000-aHist-ref.txt",
-    "matProps/tests/invalidTestFiles/*",
-    "matProps/tests/testDir1/*.yaml",
-    "matProps/tests/testDir2/*.yaml",
-    "matProps/tests/testDir3/*.yaml",
-    "matProps/tests/testDir4/*.yaml",
-    "matProps/tests/testMaterialsData/*",
-    "nuclearDataIO/cccc/tests/fixtures/labels.ascii",
-    "nuclearDataIO/cccc/tests/fixtures/labels.binary",
-    "nuclearDataIO/cccc/tests/fixtures/mc2v3.dlayxs",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.pwdint",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.rtflux",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.rzflux",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.dif3d",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.geodst",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.nhflux",
-    "nuclearDataIO/tests/fixtures/AA.gamiso",
-    "nuclearDataIO/tests/fixtures/AA.pmatrx",
-    "nuclearDataIO/tests/fixtures/AB.gamiso",
-    "nuclearDataIO/tests/fixtures/AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/ISOAA",
-    "nuclearDataIO/tests/fixtures/ISOAB",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.flux_ufg",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.gamiso",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.isotxs",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.pmatrx",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.pmatrx",
-    "nuclearDataIO/tests/library-file-generation",
-    "nuclearDataIO/tests/library-file-generation/*.inp",
-    "nuclearDataIO/tests/simple_hexz.inp",
-    "physics/neutronics/tests/ISOXA",
-    "physics/neutronics/tests/rzmflxYA",
     "resources/burn-chain.yaml",
     "resources/elements.dat",
     "resources/materials/*.yaml",
@@ -353,6 +313,4 @@ armi = [
     "testing/resources/armiRun-SHUFFLES.yaml",
     "testing/resources/COMPXS.ascii",
     "testing/resources/ISOAA",
-    "tests/tutorials",
-    "tests/tutorials/data_model.ipynb",
 ]

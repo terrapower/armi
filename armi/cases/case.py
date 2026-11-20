@@ -176,7 +176,7 @@ class Case:
         with the other, implicitly discovered, dependencies.
         """
         if case in self._dependencies:
-            runLog.warning("The case {} is already explicitly specified as a dependency of {}".format(case, self))
+            runLog.extra(f"The case {case} is already explicitly specified as a dependency of {self}")
         self._dependencies.add(case)
 
     def getPotentialParentFromSettingValue(self, settingValue, filePattern):
@@ -289,35 +289,34 @@ class Case:
         Room for improvement: The coverage, profiling, etc. stuff can probably be moved out of here
         to a more elegant place (like a context manager?).
         """
-        try:
-            # Start the log here so that the verbosities for the head and workers can be configured
-            # based on the user settings for the rest of the run.
-            runLog.LOG.startLog(self.cs.caseTitle)
-            if context.MPI_RANK == 0:
-                runLog.setVerbosity(self.cs["verbosity"])
+        # Start the log here so that the verbosities for the head and workers can be configured
+        # based on the user settings for the rest of the run.
+        runLog.LOG.startLog(self.cs.caseTitle)
+        if context.MPI_RANK == 0:
+            runLog.setVerbosity(self.cs["verbosity"])
+        else:
+            runLog.setVerbosity(self.cs["branchVerbosity"])
+
+        # if in the settings, start the coverage and profiling
+        cov = self._startCoverage()
+        profiler = self._startProfiling()
+
+        self.checkInputs()
+        o = self.initializeOperator()
+
+        with o:
+            if self.cs["trace"] and context.MPI_RANK == 0:
+                # only trace primary node.
+                tracer = trace.Trace(ignoredirs=[sys.prefix, sys.exec_prefix], trace=1)
+                tracer.runctx("o.operate()", globals(), locals())
             else:
-                runLog.setVerbosity(self.cs["branchVerbosity"])
+                o.operate()
 
-            # if in the settings, start the coverage and profiling
-            cov = self._startCoverage()
-            profiler = self._startProfiling()
+        # if in the settings, report the coverage and profiling
+        Case._endCoverage(self.cs["coverageConfigFile"], cov)
+        Case._endProfiling(profiler)
 
-            self.checkInputs()
-            o = self.initializeOperator()
-
-            with o:
-                if self.cs["trace"] and context.MPI_RANK == 0:
-                    # only trace primary node.
-                    tracer = trace.Trace(ignoredirs=[sys.prefix, sys.exec_prefix], trace=1)
-                    tracer.runctx("o.operate()", globals(), locals())
-                else:
-                    o.operate()
-
-            # if in the settings, report the coverage and profiling
-            Case._endCoverage(self.cs["coverageConfigFile"], cov)
-            Case._endProfiling(profiler)
-        finally:
-            runLog.closeAndConcatenateMpiLogs()
+        runLog.closeAndConcatenateMpiLogs()
 
     def _startCoverage(self):
         """Helper to the Case.run: spin up the code coverage tooling, if the Settings file says to.
@@ -589,8 +588,6 @@ class Case:
                 fromPath(fileName),
                 os.path.join(clone.cs.inputDirectory, fileName),
             )
-        else:
-            runLog.warning(f"skipping {CONF_LOADING_FILE}, there is no file specified")
 
         with open(self.cs[CONF_LOADING_FILE], "r") as f:
             # The root for handling YAML includes is relative to the YAML file, not the settings file
@@ -791,7 +788,7 @@ def copyInterfaceInputs(cs, destination: str, sourceDir: Optional[str] = None) -
                     label = key.name
                     isSetting = True
                 except NonexistentSetting(key):
-                    runLog.debug(f"{key} is not a valid setting; continuing on anyway.")
+                    # key is not a valid setting; continuing on anyway
                     label = key
                     isSetting = False
             else:
@@ -835,12 +832,6 @@ def copyInterfaceInputs(cs, destination: str, sourceDir: Optional[str] = None) -
                     # treat as a relative path
                     destFilePath = _copyInputsHelper(label, srcFullPath, destination, f)
                     newFiles.append(str(destFilePath))
-
-                if destFilePath == f:
-                    runLog.debug(
-                        f"No input files for `{label}` could be resolved with the following path: "
-                        f"`{srcFullPath}`. Will not update `{label}`."
-                    )
 
             # Some settings are a single filename. Others are lists of files. Make
             # sure we are returning what the setting expects
