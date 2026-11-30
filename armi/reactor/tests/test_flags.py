@@ -125,7 +125,7 @@ class TestFlags(unittest.TestCase):
         flag = pickle.loads(stream)
         self.assertEqual(flag, flags.Flags.BOND | flags.Flags.A)
 
-    def test_flagsMitUnderscores(self):
+    def test_flagsWithUnderscores(self):
         """Prove that flag strings can have underscores in them."""
         self.assertEqual(flags.Flags.fromStringIgnoreErrors("grid plate"), flags.Flags.GRID_PLATE)
         self.assertEqual(flags.Flags.fromStringIgnoreErrors("gRId_pLAte"), flags.Flags.GRID_PLATE)
