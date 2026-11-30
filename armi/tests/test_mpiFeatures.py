@@ -13,16 +13,17 @@
 # limitations under the License.
 
 """
-Tests for featurest that need MPI, and thus require special testing.
+Tests for features that need MPI, and thus require special testing.
 
-These tests will be generally ignored by pytest if you are trying to run
-them in an environment without MPI installed.
+These tests will be generally ignored by pytest if you are trying to run them in an environment without MPI installed.
 
 To run these tests from the commandline, install MPI, mpi4py, and do:
 
-mpiexec -n 2 python -m pytest armi/tests/test_mpiFeatures.py
-or
-mpiexec.exe -n 2 python -m pytest armi/tests/test_mpiFeatures.py
+``mpiexec -n 2 python -m pytest armi/tests/test_mpiFeatures.py``
+
+or:
+
+``mpiexec.exe -n 2 python -m pytest armi/tests/test_mpiFeatures.py``
 """
 
 import os
@@ -37,8 +38,7 @@ from armi.operators import OperatorMPI
 from armi.physics.neutronics.const import CONF_CROSS_SECTION
 from armi.reactor import blueprints, reactors
 from armi.reactor.parameters import parameterDefinitions
-from armi.testing import TESTING_ROOT, loadTestReactor, mockRunLogs
-from armi.tests import ARMI_RUN_PATH
+from armi.testing import ARMI_RUN_PATH, TESTING_ROOT, loadTestReactor, mockRunLogs
 from armi.utils import pathTools
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
 
@@ -116,7 +116,7 @@ class TestMpiOperator(unittest.TestCase):
         """
         with mockRunLogs.BufferLog() as mock:
             self.o.operate()
-            self.assertIn("OperatorMPI.operate", mock.getStdout())
+            self.assertIn("waiting", str(mock.getStdout()).lower())
 
     @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
     def test_primaryException(self):

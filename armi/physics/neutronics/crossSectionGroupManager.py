@@ -88,8 +88,6 @@ def getXSTypeNumberFromLabel(xsTypeLabel: str) -> int:
     """
     Convert a XSID label (e.g. 'AA') to an integer.
 
-    Useful for visualizing XS type in XTVIEW.
-
     2-digit labels are supported when there is only one burnup group.
     """
     return int("".join(["{:02d}".format(ord(si)) for si in xsTypeLabel]))
@@ -98,8 +96,6 @@ def getXSTypeNumberFromLabel(xsTypeLabel: str) -> int:
 def getXSTypeLabelFromNumber(xsTypeNumber: int) -> str:
     """
     Convert a XSID label (e.g. 65) to an XS label (e.g. 'A').
-
-    Useful for visualizing XS type in XTVIEW.
 
     2-digit labels are supported when there is only one burnup group.
     """
@@ -1110,9 +1106,9 @@ class CrossSectionGroupManager(interfaces.Interface):
 
         numBuGroups = len(self._buGroupBounds)
         if numBuGroups == 1 and len(self._tempGroupBounds) == 1:
-            # dont set block.p.envGroupNum since all 1 group and we want to support 2 char xsGroup
+            # don't set block.p.envGroupNum since all 1 group and we want to support 2 char xsGroup
             return
-        runLog.debug("Updating env groups of {0} blocks".format(len(blockList)))
+
         for block in blockList:
             bu = block.p.percentBu
             for buIndex, upperBu in enumerate(self._buGroupBounds):

@@ -14,7 +14,6 @@
 """
 The implementation of the ``FissionProductModel`` interface.
 
-
 This ``FissionProductModel`` class implements the management of fission products within
 the reactor core and can be extended to support more general applications. Currently, the
 fission product model supports explicit modeling of fission products in each of the
@@ -245,7 +244,6 @@ class FissionProductModel(interfaces.Interface):
         This considers all LFP collections, whether they are global, block-level,
         or a mix of these.
         """
-        runLog.debug("Gathering all possible fission products that are modeled.")
         fissionProductNames = []
         lfpCollections = []
         # get all possible lfp collections (global + block-level)

@@ -328,7 +328,7 @@ class AxialExpansionChanger:
         -----
         - If true, then axial expansion will be physical for all blocks.
         - If false, the top most block in the assembly is artificially chopped to preserve the assembly height. A
-        runLog.Warning also issued.
+        runLog.warning is also issued.
         """
         self.topMostBlock = self.linked.a[-1]
         if not self.topMostBlock.hasFlags(Flags.DUMMY):
@@ -356,10 +356,6 @@ class AxialExpansionChanger:
             Optional parameter to skip the recalculate burnup step.
         """
         mesh = [0.0]
-        runLog.debug(
-            "Printing component expansion information (growth percentage and 'target component') for each block in "
-            f"assembly {self.linked.a}."
-        )
         # expand all of the components
         for b in self.linked.a:
             for c in iterSolidComponents(b):

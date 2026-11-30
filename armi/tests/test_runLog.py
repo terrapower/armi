@@ -16,14 +16,15 @@
 import logging
 import os
 import unittest
+from contextlib import contextmanager
 from io import StringIO
 from logging import handlers
 from pathlib import Path
 from shutil import rmtree
+from unittest import mock
 
 from armi import context, runLog
-from armi.testing import mockRunLogs
-from armi.utils.directoryChangers import TemporaryDirectoryChanger
+from armi.testing import mockRunLogs, tmpDir
 
 
 class TestRunLog(unittest.TestCase):
@@ -92,7 +93,7 @@ class TestRunLog(unittest.TestCase):
 
         log.logger.flush()
         log.logger.close()
-        runLog.close(99)
+        runLog.close()
 
         # test what was logged
         streamVal = stream.getvalue()
@@ -141,8 +142,7 @@ class TestRunLog(unittest.TestCase):
 
         # run the warning report
         log.warningReport()
-        runLog.close(1)
-        runLog.close(0)
+        runLog.close()
 
         # test what was logged
         streamVal = stream.getvalue()
@@ -192,8 +192,7 @@ class TestRunLog(unittest.TestCase):
 
         # run the warning report
         log.warningReport()
-        runLog.close(1)
-        runLog.close(0)
+        runLog.close()
 
         # test what was logged
         streamVal = stream.getvalue()
@@ -204,30 +203,28 @@ class TestRunLog(unittest.TestCase):
 
     def test_closeLogging(self):
         """A basic test of the close() functionality."""
-
-        def validate_loggers(log):
-            """Little test helper, to make sure our loggers still look right."""
-            handlers = [str(h) for h in log.logger.handlers]
-            self.assertEqual(len(handlers), 1, msg=",".join(handlers))
-
-            stderrHandlers = [str(h) for h in log.stderrLogger.handlers]
-            self.assertEqual(len(stderrHandlers), 1, msg=",".join(stderrHandlers))
-
         # init logger
         log = runLog.LOG = runLog._RunLog(777)
-        validate_loggers(log)
-
-        # start the logging for real
         log.startLog("test_closeLogging")
         runLog.createLogDir()
-        validate_loggers(log)
 
-        # close() and test that we have correctly nullified our loggers
-        runLog.close(1)
-        validate_loggers(log)
+        logHandlers = list(log.logger.handlers)
+        errHandlers = list(log.stderrLogger.handlers)
+        self.assertEqual(len(logHandlers), 1)
+        self.assertEqual(len(errHandlers), 1)
 
-        # in a real run, the parent process would close() after all the children
-        runLog.close(0)
+        runLog.close()
+        # setNullLoggers() should install one null handler on each logger.
+        self.assertEqual(len(log.logger.handlers), 1)
+        self.assertEqual(len(log.stderrLogger.handlers), 1)
+        # The active handlers should no longer be the original handlers.
+        self.assertIsNot(log.logger.handlers[0], logHandlers[0])
+        self.assertIsNot(log.stderrLogger.handlers[0], errHandlers[0])
+
+        # Verify that close() is safe to call more than once.
+        runLog.close()
+        self.assertEqual(len(log.logger.handlers), 1)
+        self.assertEqual(len(log.stderrLogger.handlers), 1)
 
     def test_setVerbosity(self):
         """Let's test the setVerbosity() method carefully.
@@ -380,6 +377,7 @@ class TestRunLog(unittest.TestCase):
             self.assertEqual(logs.count(msgInfo), 1)
             self.assertEqual(logs.count(msgWarn), 1)
 
+    @tmpDir
     def test_concatenateLogs(self):
         """
         Simple test of the concat logs function.
@@ -392,60 +390,60 @@ class TestRunLog(unittest.TestCase):
             :id: T_ARMI_LOG_IO1
             :tests: R_ARMI_LOG_IO
         """
-        with TemporaryDirectoryChanger():
-            # create the log dir
-            logDir = "test_concatenateLogs"
-            if os.path.exists(logDir):
-                rmtree(logDir)
-            runLog.createLogDir(logDir)
+        # create the log dir
+        logDir = "test_concatenateLogs"
+        if os.path.exists(logDir):
+            rmtree(logDir)
+        runLog.createLogDir(logDir)
 
-            # create as stdout file
-            stdoutFile1 = os.path.join(logDir, "{}.runLogTest.0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
-            with open(stdoutFile1, "w") as f:
-                f.write("hello world\n")
+        # create as stdout file
+        stdoutFile1 = os.path.join(logDir, "{}.runLogTest.0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
+        with open(stdoutFile1, "w") as f:
+            f.write("hello world\n")
 
-            stdoutFile2 = os.path.join(logDir, "{}.runLogTest.0001.stdout".format(runLog.STDOUT_LOGGER_NAME))
-            with open(stdoutFile2, "w") as f:
-                f.write("hello other world\n")
+        stdoutFile2 = os.path.join(logDir, "{}.runLogTest.0001.stdout".format(runLog.STDOUT_LOGGER_NAME))
+        with open(stdoutFile2, "w") as f:
+            f.write("hello other world\n")
 
-            # verify behavior for a corner case
-            stdoutFile3 = os.path.join(logDir, "{}..0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
-            with open(stdoutFile3, "w") as f:
-                f.write("hello world again\n")
+        # verify behavior for a corner case
+        stdoutFile3 = os.path.join(logDir, "{}..0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
+        with open(stdoutFile3, "w") as f:
+            f.write("hello world again\n")
 
-            self.assertTrue(os.path.exists(stdoutFile1))
-            self.assertTrue(os.path.exists(stdoutFile2))
-            self.assertTrue(os.path.exists(stdoutFile3))
+        self.assertTrue(os.path.exists(stdoutFile1))
+        self.assertTrue(os.path.exists(stdoutFile2))
+        self.assertTrue(os.path.exists(stdoutFile3))
 
-            # create a stderr file
-            stderrFile = os.path.join(logDir, "{}.runLogTest.0000.stderr".format(runLog.STDOUT_LOGGER_NAME))
-            with open(stderrFile, "w") as f:
-                f.write("goodbye cruel world\n")
+        # create a stderr file
+        stderrFile = os.path.join(logDir, "{}.runLogTest.0000.stderr".format(runLog.STDOUT_LOGGER_NAME))
+        with open(stderrFile, "w") as f:
+            f.write("goodbye cruel world\n")
 
-            self.assertTrue(os.path.exists(stderrFile))
+        self.assertTrue(os.path.exists(stderrFile))
 
-            # concat logs
-            runLog.concatenateLogs(logDir=logDir)
+        # concat logs
+        runLog.concatenateLogs(logDir=logDir)
 
-            # verify output
-            combinedLogFile = os.path.join(logDir, "runLogTest-mpi.log")
-            self.assertTrue(os.path.exists(combinedLogFile))
-            self.assertFalse(os.path.exists(stdoutFile1))
-            self.assertFalse(os.path.exists(stdoutFile2))
-            self.assertFalse(os.path.exists(stdoutFile3))
-            self.assertFalse(os.path.exists(stderrFile))
+        # verify output
+        combinedLogFile = os.path.join(logDir, "runLogTest-mpi.log")
+        self.assertTrue(os.path.exists(combinedLogFile))
+        self.assertFalse(os.path.exists(stdoutFile1))
+        self.assertFalse(os.path.exists(stdoutFile2))
+        self.assertFalse(os.path.exists(stdoutFile3))
+        self.assertFalse(os.path.exists(stderrFile))
 
-            # verify behavior for a corner case
-            stdoutFile3 = os.path.join(logDir, "{}..0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
-            with open(stdoutFile3, "w") as f:
-                f.write("hello world again\n")
-            # concat logs
-            runLog.concatenateLogs(logDir=logDir)
-            # verify output
-            combinedLogFile = os.path.join(logDir, "armi-workers-mpi.log")
-            self.assertTrue(os.path.exists(combinedLogFile))
-            self.assertFalse(os.path.exists(stdoutFile3))
+        # verify behavior for a corner case
+        stdoutFile3 = os.path.join(logDir, "{}..0000.stdout".format(runLog.STDOUT_LOGGER_NAME))
+        with open(stdoutFile3, "w") as f:
+            f.write("hello world again\n")
+        # concat logs
+        runLog.concatenateLogs(logDir=logDir)
+        # verify output
+        combinedLogFile = os.path.join(logDir, "armi-workers-mpi.log")
+        self.assertTrue(os.path.exists(combinedLogFile))
+        self.assertFalse(os.path.exists(stdoutFile3))
 
+    @tmpDir
     def test_createLogDir(self):
         """Test the createLogDir() method.
 
@@ -453,12 +451,11 @@ class TestRunLog(unittest.TestCase):
             :id: T_ARMI_LOG6
             :tests: R_ARMI_LOG
         """
-        with TemporaryDirectoryChanger():
-            logDir = "test_createLogDir"
-            self.assertFalse(os.path.exists(logDir))
-            for _ in range(10):
-                runLog.createLogDir(logDir)
-                self.assertTrue(os.path.exists(logDir))
+        logDir = "test_createLogDir"
+        self.assertFalse(os.path.exists(logDir))
+        for _ in range(10):
+            runLog.createLogDir(logDir)
+            self.assertTrue(os.path.exists(logDir))
 
     def test_handlerType(self):
         # create the logger and do some logging
@@ -488,17 +485,17 @@ class TestRunLogEnvEdits(unittest.TestCase):
     def tearDown(self):
         self.monkeypatch.undo()
 
+    @tmpDir
     def test_createLogDirNonDefault(self):
         """Test the scenario where a user sets the environment variable that edits the log dir location."""
-        with TemporaryDirectoryChanger() as td:
-            self.monkeypatch.setenv("ARMI_TEMP_ROOT_PATH", str(Path(td.destination) / "logzGoHere"))
-            runLog.createLogDir()
-            # assert the env variable-edits logs path exists
-            p = Path(td.destination) / "logzGoHere" / "logs"
-            self.assertTrue(p.exists())
-            # assert the default logs path doesn't exist
-            p = Path(os.getcwd()) / "logs"
-            self.assertFalse(p.exists())
+        self.monkeypatch.setenv("ARMI_TEMP_ROOT_PATH", str(Path(os.getcwd()) / "logzGoHere"))
+        runLog.createLogDir()
+        # assert the env variable-edits logs path exists
+        p = Path(os.getcwd()) / "logzGoHere" / "logs"
+        self.assertTrue(p.exists())
+        # assert the default logs path doesn't exist
+        p = Path(os.getcwd()) / "logs"
+        self.assertFalse(p.exists())
 
     def test_getLogDir(self):
         """Test getLogDir with and without an environment variable edit."""
@@ -552,3 +549,83 @@ class TestRunLogger(unittest.TestCase):
         # test what was logged
         streamVal = stream.getvalue()
         self.assertIn(testName, streamVal, msg=streamVal)
+
+
+class TestRunLogMpiLogConcat(unittest.TestCase):
+    """Test the closeAndConcatenateMpiLogs() functionality."""
+
+    @contextmanager
+    def patchedMpiContextandClose(self, rank, size, comm, events):
+        """Patches MPI context and runLog.close()."""
+        with (
+            mock.patch.object(runLog.context, "MPI_RANK", rank),
+            mock.patch.object(runLog.context, "MPI_SIZE", size),
+            mock.patch.object(runLog.context, "MPI_COMM", comm),
+            mock.patch.object(runLog, "close", side_effect=lambda: events.append("close")),
+        ):
+            yield
+
+    def test_logConcatPrimary(self):
+        """Base rank closes logs before concatenating MPI logs."""
+        events = []
+        comm = mock.Mock()
+        comm.barrier.side_effect = lambda: events.append("barrier")
+
+        with (
+            self.patchedMpiContextandClose(rank=0, size=2, comm=comm, events=events),
+            mock.patch.object(
+                runLog, "concatenateLogs", side_effect=lambda: events.append("concatenate")
+            ) as concatenateLogs,
+        ):
+            runLog.closeAndConcatenateMpiLogs()
+
+        self.assertEqual(events, ["close", "barrier", "concatenate", "barrier"])
+        concatenateLogs.assert_called_once()
+
+    def test_logConcatWorker(self):
+        """Worker ranks close logs but do not concatenate them."""
+        events = []
+        comm = mock.Mock()
+        comm.barrier.side_effect = lambda: events.append("barrier")
+        with (
+            self.patchedMpiContextandClose(rank=1, size=2, comm=comm, events=events),
+            mock.patch.object(
+                runLog, "concatenateLogs", side_effect=lambda: events.append("concatenate")
+            ) as concatenateLogs,
+        ):
+            runLog.closeAndConcatenateMpiLogs()
+
+        self.assertEqual(events, ["close", "barrier", "barrier"])
+        concatenateLogs.assert_not_called()
+
+    def test_logConcatPrimaryFinally(self):
+        """Ensure the last MPI barrier in the finally statement is reached for base rank."""
+        events = []
+        comm = mock.Mock()
+        comm.barrier.side_effect = lambda: events.append("barrier")
+        concatErr = OSError("Fake Error")
+        with (
+            self.patchedMpiContextandClose(rank=0, size=2, comm=comm, events=events),
+            mock.patch.object(runLog, "concatenateLogs", side_effect=concatErr) as concatenateLogs,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Failed to concatenate MPI logs") as errorContext:
+                runLog.closeAndConcatenateMpiLogs()
+
+        self.assertEqual(events, ["close", "barrier", "barrier"])
+        concatenateLogs.assert_called_once()
+        self.assertIs(errorContext.exception.__cause__, concatErr)
+
+    def test_logConcatWorkerFinally(self):
+        """Ensure the last MPI barrier in the finally statement is reached for worker rank."""
+        events = []
+        comm = mock.Mock()
+        comm.barrier.side_effect = lambda: events.append("barrier")
+        concatErr = OSError("Fake Error")
+        with (
+            self.patchedMpiContextandClose(rank=1, size=2, comm=comm, events=events),
+            mock.patch.object(runLog, "concatenateLogs", side_effect=concatErr) as concatenateLogs,
+        ):
+            runLog.closeAndConcatenateMpiLogs()
+
+        self.assertEqual(events, ["close", "barrier", "barrier"])
+        concatenateLogs.assert_not_called()

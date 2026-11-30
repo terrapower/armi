@@ -64,9 +64,8 @@ class OperatorMPI(Operator):
         Calls _mainOperate or workerOperate depending on which MPI rank we are, and
         handles errors.
         """
-        runLog.debug("OperatorMPI.operate")
         if context.MPI_RANK == 0:
-            # this is the primary
+            # This is the primary MPI process.
             try:
                 # run the regular old operate method
                 Operator.operate(self)
@@ -83,20 +82,17 @@ class OperatorMPI(Operator):
                     # wait until they're done cleaning up.
                     context.MPI_COMM.bcast("finished", root=0)
                     runLog.important("All worker nodes stopped.")
-                # even though we waited, still need more time to close stdout.
-                time.sleep(1)
                 runLog.debug("Main operate finished")
-                runLog.close()  # concatenate all logs.
         else:
+            # This is a worker MPI process.
             try:
                 self.workerOperate()
-            except:
+            except Exception:
                 # grab the final command
                 runLog.warning("An error has occurred in one of the worker nodes. See STDERR for traceback.")
                 # bcasting quit won't work if the main is sitting around waiting for a different bcast or gather.
                 traceback.print_exc()
                 runLog.debug("Worker failed")
-                runLog.close()
                 raise
 
     def workerOperate(self):
@@ -142,7 +138,6 @@ class OperatorMPI(Operator):
                 break
             elif cmd == "sync":
                 # wait around for a sync
-                runLog.debug("Worker syncing")
                 note = context.MPI_COMM.bcast("wait", root=0)
                 if note != "wait":
                     raise RuntimeError(f'did not get "wait". Got {note}')
@@ -228,7 +223,6 @@ class OperatorMPI(Operator):
 
     @staticmethod
     def workerQuit():
-        runLog.debug("Worker ending")
         runLog.close()  # no more messages.
         # wait until all workers are closed so we can delete them.
         context.MPI_COMM.bcast("finished", root=0)
