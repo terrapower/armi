@@ -38,14 +38,15 @@ from armi.reactor import (
     grids,
     parameters,
 )
-from armi.reactor.components import basicShapes
+from armi.reactor.components.basicShapes import Circle
+from armi.reactor.components.complexShapes import Helix
 from armi.reactor.flags import Flags
 from armi.utils import densityTools, units
 from armi.utils.plotting import plotBlockFlux
 from armi.utils.units import TRACE_NUMBER_DENSITY
 
 # Flags used to ID a pin. (The order matters to unit tests.)
-PIN_COMPONENTS = [
+PIN_FLAGS = [
     Flags.CONTROL,
     Flags.PLENUM,
     Flags.SHIELD,
@@ -53,6 +54,7 @@ PIN_COMPONENTS = [
     Flags.CLAD,
     Flags.PIN,
     Flags.WIRE,
+    Flags.SLUG,
 ]
 
 _PitchDefiningComponent = Optional[Tuple[Type[components.Component], ...]]
@@ -978,7 +980,7 @@ class Block(composites.Composite):
         return sortedComponents
 
     def __getPinLikeCounts(self) -> list[Tuple[int, list[components.Component]]]:
-        """Helper method to find components that look like pins, grouped by PIN_COMPONENT flags.
+        """Helper method to find components that look like pins, grouped by PIN_FLAGS flags.
 
         This method is not designed to be used by downstream, but is meant to help ``getPinLocations`` and
         ``getNumPins`` share the same base logic.
@@ -988,11 +990,12 @@ class Block(composites.Composite):
         list(tuple(int, list(components.Component)))
             A list of tuples: (number of pins, list of components at the same spatialLocator)
         """
-        # find all the components in this block that match one of the flags in PIN_COMPONENTS
-        compsByType = [
-            [c for c in self.iterComponents(compType) if isinstance(c, basicShapes.Circle)]
-            for compType in PIN_COMPONENTS
-        ]
+        # Find all the components in this block that match one of the flags in PIN_FLAGS.
+        # (Wires are helical, everything else is presumed to be circular.)
+        compsByType = []
+        for compType in PIN_FLAGS:
+            shapeType = Helix if compType == Flags.WIRE else Circle
+            compsByType.append([c for c in self.iterComponents(compType) if isinstance(c, shapeType)])
 
         # Group together components by spatial locator, THEN count the number of pins by group and by type/flag
         numPinsByType = []
@@ -1067,7 +1070,7 @@ class Block(composites.Composite):
 
             Uses some simple criteria to infer the number of pins in the block.
 
-            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_COMPONENTS`, loop over all components
+            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_FLAGS`, loop over all components
             of that type in the block. If the component is an instance of
             :py:class:`~armi.reactor.components.basicShapes.Circle`, add its multiplicity to a list, and sum that list
             over all components with each given flag. If two such components have the same spatial locator, group them

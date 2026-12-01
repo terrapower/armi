@@ -22,7 +22,7 @@ ARMI encourages you to build your own subclass of an ARMI Block type, to simplif
 """
 
 # ruff: noqa: F401
-from armi.reactor.blocks.block import PIN_COMPONENTS, Block
+from armi.reactor.blocks.block import PIN_FLAGS, Block
 from armi.reactor.blocks.cartesianBlock import CartesianBlock
 from armi.reactor.blocks.hexBlock import HexBlock
 from armi.reactor.blocks.thRZBlock import ThRZBlock
