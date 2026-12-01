@@ -18,7 +18,7 @@ Applicable input files:
 2. Open the file and edit the `c_mcclibdir` and `c_gammalibdir` variables to be valid paths to the MC2 base and gamma libraries on your machine.
 3. Run MC2 with the input file
 4. The generated `ISOTXS.out`, `GAMISO.out`, and `PMATRX.out` files should be renamed to `ISO{INPUT_PREFIX}`, `{INPUT_PREFIX}.gamiso`, and
-   `{INPUT_PREFUX}.pmatrx`, where `INPUT_PREFIUX` is the part of the input file before `.inp`. These renamed files may
+   `{INPUT_PREFIX}.pmatrx`, where `INPUT_PREFIX` is the part of the input file before `.inp`. These renamed files may
    then replace the ones in `armi/nuclearDataIO/tests/fixtures/`
 4. For `AA.inp` _only_: `ouptut.flux_ufg` should be renamed to `AA.flux_ufg` and replace the file in `armi/nuclearDataIO/tests/fixtures/`
 
@@ -34,11 +34,11 @@ Applicable input files:
   1c. To combine the PMATRX files, replace `c_isotxs_conversion = bin2asc` with `c_pmatrx_conversion = bin2asc`, `_isotxs_file = "../ISOAA" "../ISOAB"` with `c_pmatrx_file = "../AA.pmatrx" "../AB.pmatrx"`, and add a line to the `$output` block: `l_pmatrx_ascii = T`
 2. Run MC2 with the input file.
 3. The generated `ISOTXS.merged`, `GAMISO.merged`, or `PMATRX.merged` files should be renamed to `{INPUT_PREFIX}.isotxs`, `{INPUT_PREFIX}.gamiso`, or 
-   `{INPUT_PREFUX}.pmatrx`, where `INPUT_PREFIUX` is the part of the input file before `.inp`. These renamed files may
+   `{INPUT_PREFIX}.pmatrx`, where `INPUT_PREFIX` is the part of the input file before `.inp`. These renamed files may
    then replace the ones in `armi/nuclearDataIO/tests/fixtures/`
 
 
-### Declay library generation
+### Delayed neutron library generation
 Applicable input files:
 - `mc2v3-dlayxs.inp`
 
