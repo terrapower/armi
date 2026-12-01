@@ -45,16 +45,16 @@ from armi.utils import densityTools, units
 from armi.utils.plotting import plotBlockFlux
 from armi.utils.units import TRACE_NUMBER_DENSITY
 
-# Flags used to ID a pin. (The order matters to unit tests.)
-PIN_FLAGS = [
-    Flags.CONTROL,
-    Flags.PLENUM,
-    Flags.SHIELD,
-    Flags.FUEL,
-    Flags.CLAD,
+# Flags used to ID a pin. (This list is ordered by significance, highest first.)
+PIN_LIKE_FLAGS = [
     Flags.PIN,
-    Flags.WIRE,
+    Flags.FUEL,
     Flags.SLUG,
+    Flags.WIRE,
+    Flags.CLAD,
+    Flags.CONTROL,
+    Flags.SHIELD,
+    Flags.PLENUM,
 ]
 
 _PitchDefiningComponent = Optional[Tuple[Type[components.Component], ...]]
@@ -980,7 +980,7 @@ class Block(composites.Composite):
         return sortedComponents
 
     def __getPinLikeCounts(self) -> list[Tuple[int, list[components.Component]]]:
-        """Helper method to find components that look like pins, grouped by PIN_FLAGS flags.
+        """Helper method to find components that look like pins, grouped by PIN_LIKE_FLAGS flags.
 
         This method is not designed to be used by downstream, but is meant to help ``getPinLocations`` and
         ``getNumPins`` share the same base logic.
@@ -990,16 +990,16 @@ class Block(composites.Composite):
         list(tuple(int, list(components.Component)))
             A list of tuples: (number of pins, list of components at the same spatialLocator)
         """
-        # Find all the components in this block that match one of the flags in PIN_FLAGS.
+        # Find all the components in this block that match one of the flags in PIN_LIKE_FLAGS.
         # (Wires are helical, everything else is presumed to be circular.)
-        compsByType = []
-        for compType in PIN_FLAGS:
-            shapeType = Helix if compType == Flags.WIRE else Circle
-            compsByType.append([c for c in self.iterComponents(compType) if isinstance(c, shapeType)])
+        compsByFlag = []
+        for compFlag in PIN_LIKE_FLAGS:
+            shapeType = Helix if compFlag == Flags.WIRE else Circle
+            compsByFlag.append([c for c in self.iterComponents(compFlag) if isinstance(c, shapeType)])
 
-        # Group together components by spatial locator, THEN count the number of pins by group and by type/flag
-        numPinsByType = []
-        for comps in compsByType:
+        # Group together components by spatial locator, THEN count the number of pins by group and by flag.
+        numPinsByFlag = []
+        for comps in compsByFlag:
             compsByLocation = []
             for c in comps:
                 for cByLoc in compsByLocation:
@@ -1012,11 +1012,10 @@ class Block(composites.Composite):
                     compsByLocation.append([c])
 
             # Count pins. If multiple components are at the same location, take the one that has the most pins.
-            numPins = [max([int(c.getDimension("mult")) for c in csByLocs]) for csByLocs in compsByLocation]
-            numPins = sum(numPins)
-            numPinsByType.append((numPins, compsByLocation))
+            numPins = sum([max([int(c.getDimension("mult")) for c in csByLocs]) for csByLocs in compsByLocation])
+            numPinsByFlag.append((numPins, compsByLocation))
 
-        return numPinsByType
+        return numPinsByFlag
 
     def getPinLocations(self) -> list[grids.IndexLocation]:
         """Produce all the index locations for pins in the block.
@@ -1026,13 +1025,13 @@ class Block(composites.Composite):
         list[grids.IndexLocation]
             Integer locations where pins can be found in the block.
         """
-        numPinsByType = self.__getPinLikeCounts()
+        numPinsByFlag = self.__getPinLikeCounts()
 
-        # Find which locations of the component type/flag yields the highest pin count
-        maxPins = float("-inf")
+        # Find which locations of the component type/flag yields the highest pin count.
+        maxPins = 0
         pins = []
-        for pinsThisComp, comps in numPinsByType:
-            if pinsThisComp >= maxPins:
+        for pinsThisComp, comps in numPinsByFlag:
+            if pinsThisComp > maxPins:
                 maxPins = pinsThisComp
                 pins = comps
 
@@ -1070,7 +1069,7 @@ class Block(composites.Composite):
 
             Uses some simple criteria to infer the number of pins in the block.
 
-            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_FLAGS`, loop over all components
+            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_LIKE_FLAGS`, loop over all components
             of that type in the block. If the component is an instance of
             :py:class:`~armi.reactor.components.basicShapes.Circle`, add its multiplicity to a list, and sum that list
             over all components with each given flag. If two such components have the same spatial locator, group them
@@ -1079,10 +1078,8 @@ class Block(composites.Composite):
             After looping over all possibilities, return the maximum value returned from the process above, or if no
             compatible components were found, return zero.
         """
-        numPinsByType = self.__getPinLikeCounts()
-
-        # Return whichever component type/flag yields the highest pin count
-        return 0 if not numPinsByType else max([c[0] for c in numPinsByType])
+        # Return whichever component type/flag yields the highest pin count.
+        return max([c[0] for c in self.__getPinLikeCounts()], default=0)
 
     def mergeWithBlock(self, otherBlock, fraction):
         """
@@ -1092,7 +1089,6 @@ class Block(composites.Composite):
         ----------
         otherBlock : Block
             The block to mix this block with. The other block will not be modified.
-
         fraction : float
             Fraction of the other block to mix in with this block. If 0.1 is passed in, this block
             will become 90% what it originally was and 10% what the other block is.
