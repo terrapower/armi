@@ -989,8 +989,7 @@ class Block(composites.Composite):
     def getPinLikeCounts(self) -> Dict[Flags, PinLikeCount]:
         """Helper method to find components that look like pins, grouped by PIN_LIKE_FLAGS flags.
 
-        This method is not designed to be used by downstream, but is meant to help ``getPinLocations`` and
-        ``getNumPins`` share the same base logic.
+        This method is meant to help ``getPinLocations`` and ``getNumPins`` share the same base logic.
 
         Returns
         -------

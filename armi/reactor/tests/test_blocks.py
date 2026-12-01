@@ -2282,6 +2282,12 @@ class TestHexBlock(unittest.TestCase):
             msg="Some clad locations were not found but returned by getPinLocations",
         )
 
+    def test_getPinLikeCounts(self):
+        counts = self.hexBlock.getPinLikeCounts()
+        self.assertEqual(len(counts), 2)
+        self.assertEqual(counts[Flags.WIRE].count, 169)
+        self.assertEqual(counts[Flags.CLAD].count, 169)
+
     def test_getPinCoordsAndLocsAgree(self):
         """Ensure consistency in ordering of pin locations and coordinates."""
         locs = self.hexBlock.getPinLocations()
