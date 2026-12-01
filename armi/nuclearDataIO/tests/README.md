@@ -27,7 +27,6 @@ Applicable input files:
 
    `INPUT_PREFIX` is the part of the input file before `.inp`. These renamed files may
 then replace the ones in `armi/nuclearDataIO/tests/fixtures/`
-For `AA.inp` only: `output.flux_ufg` should be renamed to `AA.flux_ufg` and replace the file in `armi/nuclearDataIO/tests/fixtures/`
 
    4. For `AA.inp` _only_: `output.flux_ufg` should be renamed to `AA.flux_ufg` and replace the file in `armi/nuclearDataIO/tests/fixtures/`
 
