@@ -62,7 +62,8 @@ Applicable input files:
 - `mc2v3-dlayxs.inp`
 
 1. Copy the file to a working directory
-2. Open the file and edit the `c_mcclibdir` variable to be a valid path to the MC2 base library on your machine.
+2. Open the file and edit the `c_mcclibdir` variable to be a valid path to a ENDF/B-VII.0 MC2-3 library on your machine
+  1. This input file contains elemental vanadium and zinc, which means this input can only be run with MC2-3's ENDF/B-VII.0 library
 3. Run MC2 with the input file
 4. The generated `DLAYXS` file should be renamed to `mc2v3.dlayxs` and replace the one in
    `armi/nuclearDataIO/cccc/tests/fixtures/`
