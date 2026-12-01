@@ -1032,6 +1032,7 @@ class Block(composites.Composite):
         pins = []
         for pinsThisComp, comps in numPinsByFlag:
             if pinsThisComp > maxPins:
+                # Keep the higher significance pin-like flag, which comes first.
                 maxPins = pinsThisComp
                 pins = comps
 

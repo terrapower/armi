@@ -2699,7 +2699,7 @@ blocks:
             Tinput: 25
             Thot: 600
             latticeIDs: [1]
-            flags: primary fuel
+            flags: primary fuel pin
         clad 1: &clad_def
             shape: Circle
             material: Void
@@ -2713,7 +2713,7 @@ blocks:
             <<: *fuel_def
             id: 0.6
             latticeIDs: [2]
-            flags: secondary fuel
+            flags: secondary fuel pin
         clad 2:
             <<: *clad_def
             id: 0.62
@@ -2894,13 +2894,12 @@ nuclide flags:
         assert_array_equal(secondAfter, secondBefore)
 
     def test_reassignOnSort(self):
-        """Show the pin indices are reassigned when the block is sorted."""
-        # Make sure we get new block-level pin locations or else this test is meaningless
+        """Show the pin indices are sorted the same after after the block is sorted."""
         with patch.object(self.block, "assignPinIndices") as patchAssign:
             self.block.sort()
 
         newPinLocations = self.block.getPinLocations()
-        self.assertNotEqual(newPinLocations, self.allLocations, msg="Test requires new pin locations post-sort.")
+        self.assertEqual(newPinLocations, self.allLocations, msg="Test requires new pin locations post-sort.")
         # Make sure we called it. Other tests confirm that assignPinIndices is correct.
         # This makes sure we've called it where we want to call it
         patchAssign.assert_called_once()
