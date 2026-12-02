@@ -241,7 +241,7 @@ class Composite(ArmiObject):
         # Derived shapes must come last so we temporarily change the order if we have one.
         from armi.reactor.components import DerivedShape
 
-        for child in children[:]:
+        for child in children:
             if isinstance(child, DerivedShape):
                 children.remove(child)
                 children.append(child)
@@ -606,7 +606,7 @@ class Composite(ArmiObject):
         """
         total = 0.0
         weightSum = 0.0
-        for child in self.getChildren(generationNum=generationNum):
+        for child in self.iterChildren(generationNum=generationNum):
             if child.hasFlags(typeSpec):
                 if weightingParam:
                     weight = child.p[weightingParam]
@@ -705,11 +705,10 @@ class Composite(ArmiObject):
         """Helper for getMinParam and getMaxParam."""
         maxP = (startingNum, None)
         realVal = 0.0
-        objs = self.getChildren(generationNum=generationNum)
-        for b in objs:
-            if b.hasFlags(typeSpec):
+        for c in self.iterChildren(generationNum=generationNum):
+            if c.hasFlags(typeSpec):
                 try:
-                    val = b.p[param]
+                    val = c.p[param]
                 except parameters.UnknownParameterError:
                     # No worries; not all Composite types are guaranteed to have the
                     # relevant parameter. It might be a good idea to more strongly
@@ -724,7 +723,7 @@ class Composite(ArmiObject):
                 else:
                     absVal = val
                 if compartor(absVal, maxP[0]):
-                    maxP = (absVal, b)
+                    maxP = (absVal, c)
                     realVal = val
         if returnObj:
             return realVal, maxP[1]
@@ -747,7 +746,7 @@ class Composite(ArmiObject):
 
     def removeAll(self):
         """Remove all children."""
-        for c in self.getChildren()[:]:
+        for c in self.getChildren():
             self.remove(c)
 
     def setChildren(self, items):
@@ -964,7 +963,7 @@ class Composite(ArmiObject):
         typeSpec : TypeSpec
             Requested type of the child
         """
-        for c in self.getChildren(deep):
+        for c in self.iterChildren(deep=deep):
             if c.hasFlags(typeSpec, exact=False):
                 yield True
             else:
