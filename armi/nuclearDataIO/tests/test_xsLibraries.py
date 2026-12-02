@@ -48,7 +48,7 @@ PMATRX_AA = os.path.join(FIXTURE_DIR, "AA.pmatrx")
 PMATRX_AA_AB = os.path.join(FIXTURE_DIR, "combined-AA-AB.pmatrx")
 PMATRX_AB = os.path.join(FIXTURE_DIR, "AB.pmatrx")
 PMATRX_LUMPED = os.path.join(FIXTURE_DIR, "combined-and-lumped-AA-AB.pmatrx")
-UFG_FLUX_EDIT = os.path.join(FIXTURE_DIR, "mc2v3-AA.flux_ufg")
+UFG_FLUX_EDIT = os.path.join(FIXTURE_DIR, "AA.flux_ufg")
 
 # CCCC fixtures are less fancy than these merging ones.
 FIXTURE_DIR_CCCC = os.path.join(os.path.dirname(isotxs.__file__), "tests", "fixtures")
