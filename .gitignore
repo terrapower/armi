@@ -60,8 +60,7 @@ wheelhouse
 .vim-bookmarks
 .vscode
 armi-venv/*
-dump-temp-*
-dump-tests*
+dump-*
 phabricator-lint.txt
 pytest_verbose.log
 pytestdebug.log
