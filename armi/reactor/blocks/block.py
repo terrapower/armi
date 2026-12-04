@@ -23,6 +23,7 @@ number densities. Blocks are further divided into components.
 import collections
 import copy
 import math
+from dataclasses import dataclass
 from typing import ClassVar, Optional, Tuple, Type
 
 import numpy as np
@@ -33,19 +34,20 @@ from armi.nuclearDataIO import xsCollections
 from armi.reactor import (
     armiObject,
     blockParameters,
-    components,
     composites,
     grids,
     parameters,
 )
-from armi.reactor.components import basicShapes
+from armi.reactor.components import Component
+from armi.reactor.components.basicShapes import Circle
+from armi.reactor.components.complexShapes import Helix
 from armi.reactor.flags import Flags
 from armi.utils import densityTools, units
 from armi.utils.plotting import plotBlockFlux
 from armi.utils.units import TRACE_NUMBER_DENSITY
 
-# Flags used to ID a pin. (The order matters to unit tests.)
-PIN_COMPONENTS = [
+# Flags used to ID a pin. (Do not change the order, downstream tests depend on it.)
+PIN_LIKE_FLAGS = [
     Flags.CONTROL,
     Flags.PLENUM,
     Flags.SHIELD,
@@ -53,9 +55,18 @@ PIN_COMPONENTS = [
     Flags.CLAD,
     Flags.PIN,
     Flags.WIRE,
+    Flags.SLUG,
 ]
 
-_PitchDefiningComponent = Optional[Tuple[Type[components.Component], ...]]
+_PitchDefiningComponent = Optional[Tuple[Type[Component], ...]]
+
+
+@dataclass
+class PinLikeCount:
+    """Helper, to simplify getPinLikeCounts, and the methods that depend on it."""
+
+    count: int
+    comps: list[list[Component]]
 
 
 class Block(composites.Composite):
@@ -213,7 +224,7 @@ class Block(composites.Composite):
             # smear density is only defined for pinned blocks
             return 0.0
 
-        circles = self.getComponentsOfShape(components.Circle)
+        circles = self.getComponentsOfShape(Circle)
         if not circles:
             raise ValueError(f"Cannot get smear density of {self}. There are no circular components.")
 
@@ -231,7 +242,7 @@ class Block(composites.Composite):
         return self.computeSmearDensity(innerCladdingArea, sortedCompsInsideClad, cold)
 
     @staticmethod
-    def computeSmearDensity(innerCladdingArea: float, sortedCompsInsideClad: list[components.Component], cold: bool):
+    def computeSmearDensity(innerCladdingArea: float, sortedCompsInsideClad: list[Component], cold: bool):
         """Compute the smear density for a sorted list of components.
 
         Parameters
@@ -739,7 +750,7 @@ class Block(composites.Composite):
             massHmBOL += hmMass
             # Components have the following parameters but not every composite will massHmBOL,
             # molesHmBOL, puHMFrac, enrichmentBOL
-            if isinstance(child, components.Component):
+            if isinstance(child, Component):
                 child.p.massHmBOL = hmMass
                 child.p.molesHmBOL = child.getHMMoles()
                 if child.p.molesHmBOL:
@@ -977,26 +988,28 @@ class Block(composites.Composite):
         sortedComponents = sortedComponents[:componentIndex]
         return sortedComponents
 
-    def __getPinLikeCounts(self) -> list[Tuple[int, list[components.Component]]]:
-        """Helper method to find components that look like pins, grouped by PIN_COMPONENT flags.
+    def getPinLikeCounts(self) -> dict[Flags, PinLikeCount]:
+        """Helper method to find components that look like pins, grouped by PIN_LIKE_FLAGS flags.
 
-        This method is not designed to be used by downstream, but is meant to help ``getPinLocations`` and
-        ``getNumPins`` share the same base logic.
+        This method is meant to help ``getPinLocations`` and ``getNumPins`` share the same base logic.
 
         Returns
         -------
-        list(tuple(int, list(components.Component)))
-            A list of tuples: (number of pins, list of components at the same spatialLocator)
+        dict(Flags, PinLikeCount)
+            A dict where the keys are the Component Flag and the values are PinLikeCount objects.
         """
-        # find all the components in this block that match one of the flags in PIN_COMPONENTS
-        compsByType = [
-            [c for c in self.iterComponents(compType) if isinstance(c, basicShapes.Circle)]
-            for compType in PIN_COMPONENTS
-        ]
+        # Find all the components in this block that match one of the flags in PIN_LIKE_FLAGS.
+        # (Wires are helical, everything else is presumed to be circular.)
+        compsByFlag = {}
+        for compFlag in PIN_LIKE_FLAGS:
+            shapeType = Helix if compFlag == Flags.WIRE else Circle
+            comps = [c for c in self.iterComponents(compFlag) if isinstance(c, shapeType)]
+            if comps:
+                compsByFlag[compFlag] = comps
 
-        # Group together components by spatial locator, THEN count the number of pins by group and by type/flag
-        numPinsByType = []
-        for comps in compsByType:
+        # Group together components by spatial locator, THEN count the number of pins by group and by flag.
+        numPinsByFlag = {}
+        for compFlag, comps in compsByFlag.items():
             compsByLocation = []
             for c in comps:
                 for cByLoc in compsByLocation:
@@ -1009,11 +1022,11 @@ class Block(composites.Composite):
                     compsByLocation.append([c])
 
             # Count pins. If multiple components are at the same location, take the one that has the most pins.
-            numPins = [max([int(c.getDimension("mult")) for c in csByLocs]) for csByLocs in compsByLocation]
-            numPins = sum(numPins)
-            numPinsByType.append((numPins, compsByLocation))
+            numPins = sum([max([int(c.getDimension("mult")) for c in csByLocs]) for csByLocs in compsByLocation])
+            if numPins:
+                numPinsByFlag[compFlag] = PinLikeCount(numPins, compsByLocation)
 
-        return numPinsByType
+        return numPinsByFlag
 
     def getPinLocations(self) -> list[grids.IndexLocation]:
         """Produce all the index locations for pins in the block.
@@ -1023,15 +1036,17 @@ class Block(composites.Composite):
         list[grids.IndexLocation]
             Integer locations where pins can be found in the block.
         """
-        numPinsByType = self.__getPinLikeCounts()
+        numPinsByFlag = self.getPinLikeCounts()
 
-        # Find which locations of the component type/flag yields the highest pin count
-        maxPins = float("-inf")
+        # Find which locations of the component type/flag yields the highest pin count.
+        maxPins = 0
         pins = []
-        for pinsThisComp, comps in numPinsByType:
-            if pinsThisComp >= maxPins:
-                maxPins = pinsThisComp
-                pins = comps
+        for pinLikeCount in numPinsByFlag.values():
+            numPins = pinLikeCount.count
+            if numPins >= maxPins:
+                # The greater than sign here is to preserve the ordering of PIN_LIKE_FLAGS above.
+                maxPins = numPins
+                pins = pinLikeCount.comps
 
         # handle MultiIndexLocations
         pinLocs = []
@@ -1067,7 +1082,7 @@ class Block(composites.Composite):
 
             Uses some simple criteria to infer the number of pins in the block.
 
-            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_COMPONENTS`, loop over all components
+            For every flag in the module list :py:data:`~armi.reactor.blocks.PIN_LIKE_FLAGS`, loop over all components
             of that type in the block. If the component is an instance of
             :py:class:`~armi.reactor.components.basicShapes.Circle`, add its multiplicity to a list, and sum that list
             over all components with each given flag. If two such components have the same spatial locator, group them
@@ -1076,10 +1091,8 @@ class Block(composites.Composite):
             After looping over all possibilities, return the maximum value returned from the process above, or if no
             compatible components were found, return zero.
         """
-        numPinsByType = self.__getPinLikeCounts()
-
-        # Return whichever component type/flag yields the highest pin count
-        return 0 if not numPinsByType else max([c[0] for c in numPinsByType])
+        # Return whichever component type/flag yields the highest pin count.
+        return max([c.count for c in self.getPinLikeCounts().values()], default=0)
 
     def mergeWithBlock(self, otherBlock, fraction):
         """
@@ -1089,7 +1102,6 @@ class Block(composites.Composite):
         ----------
         otherBlock : Block
             The block to mix this block with. The other block will not be modified.
-
         fraction : float
             Fraction of the other block to mix in with this block. If 0.1 is passed in, this block
             will become 90% what it originally was and 10% what the other block is.
@@ -1197,7 +1209,7 @@ class Block(composites.Composite):
     def isPlenumPin(self, c):
         """Return True if the specified component is a plenum pin."""
         # This assumes that anything with the GAP flag will have a valid 'id' dimension.
-        cIsCenterGapGap = isinstance(c, components.Component) and c.hasFlags(Flags.GAP) and c.getDimension("id") == 0
+        cIsCenterGapGap = isinstance(c, Component) and c.hasFlags(Flags.GAP) and c.getDimension("id") == 0
         return self.hasFlags([Flags.PLENUM, Flags.ACLP]) and cIsCenterGapGap
 
     def getPitch(self, returnComp=False):
@@ -1292,11 +1304,9 @@ class Block(composites.Composite):
 
         This sets the settingPitch and actually sets the dimension of the outer hexagon.
 
-        During a load (importGeom), the setDimension doesn't usually do anything except set the
-        setting See Issue 034
+        During a load (importGeom), the setDimension doesn't usually do anything except set the setting See Issue 034.
 
-        But during a actual case modification (e.g. in an optimization sweep, then the dimension has
-        to be set as well.
+        But during a actual case modification (e.g. in an optimization sweep, then the dimension has to be set as well.
 
         See Also
         --------
