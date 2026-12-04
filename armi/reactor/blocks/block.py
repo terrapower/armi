@@ -63,6 +63,8 @@ _PitchDefiningComponent = Optional[Tuple[Type[Component], ...]]
 
 @dataclass
 class PinLikeCount:
+    """Helper, to simplify getPinLikeCounts, and the methods that depend on it."""
+
     count: int
     comps: list[list[Component]]
 
