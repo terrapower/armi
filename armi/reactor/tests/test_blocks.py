@@ -2900,12 +2900,12 @@ nuclide flags:
         assert_array_equal(secondAfter, secondBefore)
 
     def test_reassignOnSort(self):
-        """Show the pin indices are sorted the same after after the block is sorted."""
+        """Show the pin indices are sorted the same after the block is sorted, the order should be stable."""
         with patch.object(self.block, "assignPinIndices") as patchAssign:
             self.block.sort()
 
         newPinLocations = self.block.getPinLocations()
-        self.assertEqual(newPinLocations, self.allLocations, msg="Test requires new pin locations post-sort.")
+        self.assertEqual(newPinLocations, self.allLocations, msg="Pin locations should always be in the same order.")
         # Make sure we called it. Other tests confirm that assignPinIndices is correct.
         # This makes sure we've called it where we want to call it
         patchAssign.assert_called_once()
