@@ -24,7 +24,7 @@ import collections
 import copy
 import math
 from dataclasses import dataclass
-from typing import ClassVar, Dict, Optional, Tuple, Type
+from typing import ClassVar, Optional, Tuple, Type
 
 import numpy as np
 
