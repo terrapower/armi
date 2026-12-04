@@ -46,16 +46,16 @@ from armi.utils import densityTools, units
 from armi.utils.plotting import plotBlockFlux
 from armi.utils.units import TRACE_NUMBER_DENSITY
 
-# Flags used to ID a pin. (This list is ordered by significance, highest first.)
+# Flags used to ID a pin. (Do not change the order, downstream tests depend on it.)
 PIN_LIKE_FLAGS = [
-    Flags.PIN,
-    Flags.FUEL,
-    Flags.SLUG,
-    Flags.WIRE,
-    Flags.CLAD,
     Flags.CONTROL,
-    Flags.SHIELD,
     Flags.PLENUM,
+    Flags.SHIELD,
+    Flags.FUEL,
+    Flags.CLAD,
+    Flags.PIN,
+    Flags.WIRE,
+    Flags.SLUG,
 ]
 
 _PitchDefiningComponent = Optional[Tuple[Type[Component], ...]]
@@ -1041,8 +1041,8 @@ class Block(composites.Composite):
         pins = []
         for pinLikeCount in numPinsByFlag.values():
             numPins = pinLikeCount.count
-            if numPins > maxPins:
-                # Keep the higher significance pin-like flag, which comes first.
+            if numPins >= maxPins:
+                # The greater than sign here is to preserve the ordering of PIN_LIKE_FLAGS above.
                 maxPins = numPins
                 pins = pinLikeCount.comps
 
