@@ -2724,7 +2724,7 @@ blocks:
             Tinput: 25
             Thot: 600
             latticeIDs: [1]
-            flags: primary fuel pin
+            flags: primary fuel
         clad 1: &clad_def
             shape: Circle
             material: Void
@@ -2738,7 +2738,7 @@ blocks:
             <<: *fuel_def
             id: 0.6
             latticeIDs: [2]
-            flags: secondary fuel pin
+            flags: secondary fuel
         clad 2:
             <<: *clad_def
             id: 0.62
