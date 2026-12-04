@@ -64,7 +64,7 @@ _PitchDefiningComponent = Optional[Tuple[Type[Component], ...]]
 @dataclass
 class PinLikeCount:
     count: int
-    comps: Component
+    comps: list[list[Component]]
 
 
 class Block(composites.Composite):
