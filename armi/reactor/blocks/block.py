@@ -986,7 +986,7 @@ class Block(composites.Composite):
         sortedComponents = sortedComponents[:componentIndex]
         return sortedComponents
 
-    def getPinLikeCounts(self) -> Dict[Flags, PinLikeCount]:
+    def getPinLikeCounts(self) -> dict[Flags, PinLikeCount]:
         """Helper method to find components that look like pins, grouped by PIN_LIKE_FLAGS flags.
 
         This method is meant to help ``getPinLocations`` and ``getNumPins`` share the same base logic.
