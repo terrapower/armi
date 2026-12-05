@@ -2,6 +2,8 @@
 
 <!-- MANDATORY: Describe the change -->
 
+<!-- MANDATORY: If you used generative AI to create this PR, describe how. -->
+
 
 ## SCR Information
 
