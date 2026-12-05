@@ -47,7 +47,6 @@ The class diagram is provided in `xsgm-class-diagram`_
 .. pyreverse:: armi.physics.neutronics.crossSectionGroupManager
     :align: center
     :alt: XSGM class diagram
-    :width: 90%
 
     Class inheritance diagram for :py:mod:`crossSectionGroupManager`.
 """

@@ -53,7 +53,6 @@ The nuclide class structure is outlined :ref:`here <nuclide-bases-class-diagram>
 
 .. pyreverse:: armi.nucDirectory.nuclideBases
     :align: center
-    :width: 75%
 
     Class inheritance diagram for :py:class:`INuclide`.
 

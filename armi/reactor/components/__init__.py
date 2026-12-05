@@ -22,7 +22,6 @@ These objects hold the dimensions, temperatures, composition, and shape of react
 .. pyreverse:: armi.reactor.components -A -k --ignore=componentParameters.py
     :align: center
     :alt: Component class diagram
-    :width: 100%
 
     Class inheritance diagram for :py:mod:`armi.reactor.components`.
 """
