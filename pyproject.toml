@@ -91,7 +91,11 @@ docs = [
     "ipykernel>=6.0.0", # iPython kernel to run Jupyter notebooks
     "Jinja2==3.1.6", # Used in numpydoc and nbconvert
     "nbsphinx-link==1.4.1", # Adds Jupyter NBs to Sphinx source root
+<<<<<<< HEAD
     "nbsphinx==0.9.8", # Parses Jupyter notebooks
+=======
+    "nbsphinx==0.9.6", # Parses Jupyter notebooks
+>>>>>>> 7dd295618ff85bc5ef61c0b3850f81938a29adb1
     "pandoc", # Must be in the path (to convert file formats)
     "pylint", # Generates UML diagrams
     "pypdf", # Generating a single PDF file for the Sphinx documentation
