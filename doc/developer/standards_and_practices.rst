@@ -52,11 +52,11 @@ Document It
 -----------
 .. important :: If it isn't documented, it doesn't exist.
 
-Here documentation takes two forms: in the code itself, and in the ``/docs/``.
+Here documentation takes two forms: in the code itself, and in the ``doc'` directory.
 
 We auto-document the API, so always add or improve docstrings to match your work. Your docstring language should be clear and concise. Write for an audience who is busy working right now and wants to learn the important information at a glance. They need some nitty-gritty detail to fix a bug without you.
 
-When it comes to formal documentation (in the ``/doc/``), write for an audience who is new to the code base and a few years in the future. Write as if the person cannot speak to you personally and will have to rely on the docs. They need to understand high-level concepts in the ARMI ecosystem, and they would love to see worked examples of exactly what they are doing now.
+When it comes to formal documentation (in ``doc/``), write for an audience who is new to the code base and a few years in the future. Write as if the person cannot speak to you personally and will have to rely on the docs. They need to understand high-level concepts in the ARMI ecosystem, and they would love to see worked examples of exactly what they are doing now.
 
 Always check if your current work is putting existing documentation out of date.
 
@@ -81,9 +81,9 @@ When you are touching code in ARMI, watch out for the docstrings in the methods,
 
     """
 
-If you touch any code that has such a docstring, even at the top of the file, you areresponsible for not breaking that requirement. And you will be required to explicitly call out that you touch such a code in your PR.
+If you touch any code that has such a docstring, even at the top of the file, you are responsible for not breaking that requirement. And you will be required to explicitly call out that you touch such code in your PR.
 
-Your PR reviewer will take an extra look at any PR that touches a requirement test or implementation. And you will need to add a special note in your PR description, under a field called "One-line Impact on Requirements". This note can be as long as it needs to be, but can only be on one line.
+Your PR reviewer will take an extra look at any PR that touches a requirement's test or implementation. And you will need to add a special note in your PR description, under a field called "One-line Impact on Requirements". This note can be as long as it needs to be, but can only be on one line.
 
 Standards and Practices
 -----------------------
