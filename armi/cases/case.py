@@ -318,6 +318,8 @@ class Case:
 
         runLog.closeAndConcatenateMpiLogs()
 
+        runLog.closeAndConcatenateMpiLogs()
+
     def _startCoverage(self):
         """Helper to the Case.run: spin up the code coverage tooling, if the Settings file says to.
 

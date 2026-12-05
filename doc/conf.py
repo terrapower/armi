@@ -262,7 +262,7 @@ extensions = [
     "sphinxcontrib.apidoc",
     "sphinxcontrib.jquery",  # see https://github.com/readthedocs/sphinx_rtd_theme/issues/1452
     "sphinxcontrib.plantuml",
-    "sphinxcontrib.test_reports",  # just sphinx_test_reports after v3.0
+    "sphinx_test_reports",
     "sphinxext.opengraph",
 ]
 
@@ -453,9 +453,9 @@ latex_domain_indices = ["py-modindex"]
 
 # Configuration for the sphinx-gallery
 sphinx_gallery_conf = {
-    "examples_dirs": "gallery-src",
+    "examples_dirs": ["gallery-src"],
     "filename_pattern": re.escape(os.sep) + "run_",
-    "gallery_dirs": "gallery",
+    "gallery_dirs": ["gallery"],
     "line_numbers": False,
     "download_all_examples": False,
     "nested_sections": False,
