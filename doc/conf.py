@@ -519,7 +519,7 @@ needs_fields = {
             "type": "string",
         },
     },
-    # Migrated from global options (with updated syntax) to upgrade sphinx-needs to 8.1.1
+    # Migrated from global options (with updated syntax) to upgrade sphinx-needs to 9.3.0
     "layout": {
         "predicates": [
             ("type == 'test'", "test_layout"),
