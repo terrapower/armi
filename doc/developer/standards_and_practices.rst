@@ -31,8 +31,8 @@ Test It
 Unless a PR is just documentation or linting, it almost certainly needs testing. For example:
 
 * If a PR adds new code, that code **needs** new tests.
-* If a PR changes existing code, there should to be test changes.
-* If a PR fixes a bug, there should to be a test to prove the bug is fixed.
+* If a PR changes existing code, there should be corresponding test changes.
+* If a PR fixes a bug, there should be a test to prove the bug is fixed.
 
 If the changes in the PR are worth the time to make, they are worth the time to test. Help your reviewer by proving your code works.
 
