@@ -185,10 +185,27 @@ class Composite(ArmiObject):
         for item in seq:
             self.add(item)
 
+    def setChildType(childType)
+        """Set the expected type of children Composite objects.
+
+        Parameters
+        ----------
+        childType : class
+            Type of class. This class must inherit the Composite class.
+            Certain invoking classes may restrict what is a valid childType. For example, a `Reactor` object
+            should only contain a `Core` object, and nothing should contain a `Reactor` object.
+        """
+        self._childType = type(obj)
+
     def add(self, obj):
         """Add one new child."""
         if obj in self:
             raise RuntimeError(f"Cannot add {obj} because it has already been added to {self}.")
+        elif not self._children:
+            self.setChildType(type(obj))
+        elif type(obj) != self._childType
+            raise ValueError(f"Composite tree object is of type {type(obj)}"
+                             f" but should of type {self._childType}")
         obj.parent = self
         self._children.append(obj)
 
