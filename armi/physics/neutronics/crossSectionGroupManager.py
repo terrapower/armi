@@ -32,13 +32,13 @@ Generally, the cross section manager is a attribute of the lattice physics code 
 
 Examples
 --------
-    csm = CrossSectionGroupManager()
-    csm._setBuGroupBounds(cs['buGroups'])
-    csm._setTempGroupBounds(cs['tempGroups']) # or empty list
-    csm._addXsGroupsFromBlocks(blockList)
-    csm.createRepresentativeBlocks()
-    representativeBlockList = csm.representativeBlocks.values()
-    blockThatRepresentsBA = csm.representativeBlocks['BA']
+>>> csm = CrossSectionGroupManager()
+>>> csm._setBuGroupBounds(cs['buGroups'])
+>>> csm._setTempGroupBounds(cs['tempGroups']) # or empty list
+>>> csm._addXsGroupsFromBlocks(blockList)
+>>> csm.createRepresentativeBlocks()
+>>> representativeBlockList = csm.representativeBlocks.values()
+>>> blockThatRepresentsBA = csm.representativeBlocks['BA']
 
 The class diagram is provided in `xsgm-class-diagram`_
 
