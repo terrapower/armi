@@ -20,6 +20,7 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'terrapower/armi'
+    # This is an old runner because we had stability problems with macos-26.
     runs-on: macos-15
 
     steps:
