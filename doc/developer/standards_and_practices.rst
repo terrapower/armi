@@ -4,27 +4,115 @@
 Standards and Practices for Coding
 **********************************
 
-The ARMI coding standards are a set of guidelines for helping to create a more consistent and clear code base.
-Subpart 2.7 402 of `NQA-1 <http://nqa-1.com/files/NQA-1%20Nuclear%20Quality%20Manual.pdf>`_ states, "Software
-design verification shall evaluate... the design approach and ensure internal completeness, consistency, clarity
-and correctness." While these are required by NQA-1, the idea is that an ARMI developer, who is familiar with
-these coding standards, should be able to jump from one module to another without changing their coding style.
+Subpart 2.7 402 of `NQA-1 <http://nqa-1.com/files/NQA-1%20Nuclear%20Quality%20Manual.pdf>`_ states, "Software design verification shall evaluate... the design approach and ensure internal completeness, consistency, clarity and correctness." The ARMI coding Standards and Practices below are our guidelines to meet goals of NQA-1.
 
-.. tip ::
-    :class: warning
+Good Pull Requests
+==================
+.. important :: This section is written to the PR author, but serves as a checklist for the PR reviewer.
 
-    The overall theme is: **Balance clarity with conciseness.**
+A good commit is like a sentence; it expresses one complete thought. In that context, a good Pull Request (PR) is like a paragraph; it contains a few sentences that contain one larger thought. A good PR is *not* a chapter or an entire book! It should not contain multiple independent ideas.
 
-Just try to be as clear as possible, while using as few words as possible.
+One Idea = One PR
+-----------------
+.. important :: If you *can* break a PR into smaller PRs, containing unrelated changes, please do.
 
-.. important ::
-    Most of the guidelines can be broken, but all deviations need to be justified. It is up to the code reviewers
-    to determine whether the justification was adequate.
+It is a discourtesy to your reviewer to make them review a PR with multiple, unrelated changes. It forces them to look at every line of diff in the PR and figure out which change it belongs to. They are busy people, and it will save them time and effort if the PR only has one main idea. If your PR is smaller, the quality of the review will be higher.
 
-    Developers and reviewers should consult the standards/guidelines while writing and reviewing code to ensure
-    consistency. Code reviewers should make sure to be familiar with the standards, so that their comments are
-    consistent with other reviewers.
+Don't open until it is ready
+----------------------------
+.. important :: Wait until the PR is complete to open it.
 
+Your PR isn't complete when the code works, it is complete when the code is polished and all the tests are written and working. The idea here is: as soon as you open a PR, people will start spending their time looking at it. And their time is valuable. Even though GitHub allows you to `open a Draft PR <https://github.blog/2019-02-14-introducing-draft-pull-requests/>`_, this is not the default option in ARMI. It should not be your workflow to open a Draft PR by default. We prefer to keep the PR list as short as possible. A good rule of thumb is: don't open a PR until you think it is ready for final review.
+
+Test It
+-------
+.. important :: If a PR does not have any changes to testing, it probably is not complete.
+
+Unless a PR is just documentation or linting, it almost certainly needs testing. For example:
+
+* If a PR adds new code, that code **needs** new tests.
+* If a PR changes existing code, there should be corresponding test changes.
+* If a PR fixes a bug, there should be a test to prove the bug is fixed.
+
+If the changes in the PR are worth the time to make, they are worth the time to test. Help your reviewer by proving your code works.
+
+.. tip :: The ARMI maintainers will notice if your PR lowers the code coverage, and that could block your PR.
+
+When writing tests, consider the following best practices:
+
+* tests should be short and fast
+* each function should have its own unit test
+* tests should cover all the normal cases, but also the edge cases
+* where possible, test scientific invariants: symmetry, positivity, conservation, etc
+* prefer approximate equality (``self.assertAlmostEqual``) over exact equality
+* ensure all tests are deterministic (random test values make debugging broken tests difficult)
+* write regression tests for bugs
+
+Document It
+-----------
+.. important :: If it isn't documented, it doesn't exist.
+
+Here documentation takes two forms: in the code itself, and in the ``doc'` directory.
+
+We auto-document the API, so always add or improve docstrings to match your work. Your docstring language should be clear and concise. Write for an audience who is busy working right now and wants to learn the important information at a glance. They need some nitty-gritty detail to fix a bug without you.
+
+When it comes to formal documentation (in ``doc/``), write for an audience who is new to the code base and a few years in the future. Write as if the person cannot speak to you personally and will have to rely on the docs. They need to understand high-level concepts in the ARMI ecosystem, and they would love to see worked examples of exactly what they are doing now.
+
+Always check if your current work is putting existing documentation out of date.
+
+Watch for Requirements
+----------------------
+When you are touching code in ARMI, watch out for the docstrings in the methods, classes, or modules you are editing. These docstrings might have bread crumbs that link back to requirements. Such breadcrumbs will look like:
+
+.. code-block::
+
+    """
+    .. impl: This is an requirement implementation breadcrumb.
+        :id: I_ARMI_ABCDEFG3
+        :implements: R_ARMI_ABCDEFG
+
+        This will only exist in the code, not the docs or test files.
+
+    .. test: This is a requirement test breadcrumb, in a test file.
+        :id: T_ARMI_ABCDEFG2
+        :implements: R_ARMI_ABCDEFG
+
+        This will only exist in a test file, not the docs or the primary codebase.
+
+    """
+
+If you touch any code that has such a docstring, even at the top of the file, you are responsible for not breaking that requirement. And you will be required to explicitly call out that you touch such code in your PR.
+
+Your PR reviewer will take an extra look at any PR that touches a requirement's test or implementation. And you will need to add a special note in your PR description, under a field called "One-line Impact on Requirements". This note can be as long as it needs to be, but can only be on one line.
+
+Standards and Practices
+-----------------------
+The code in your Pull Request should follow agreed upon best practices. For a complete list of those, please see below.
+
+
+Good Commit Messages
+====================
+Your feature branch may have many commits in it. Often the commit messages of those commits are not important. What is important is the final commit message that makes it into the ``main`` branch. The following rules apply to those, final, ``main`` branch commits.
+
+The ARMI project follows a few basic rules for "good" commit messages:
+
+* The purpose of the message is to explain to the changes you made to a stranger 5 years from now.
+* Keep your writing short and to the point.
+* The first line of each commit must be shorter than 50 characters.
+* The message should end with ``(#1234)`` where the number is the number of your GitHub Pull Request.
+* Commit messages should be active voice, present tense.
+* Multi-line comments are allowed, but make sure the second line of the commit is blank:
+
+.. code-block::
+
+    Adding this commit for REASONS.
+
+    Here is some super important extra info.
+    Oh, there is so much extra info.
+    This section
+    * is
+    * totally
+    * optional.
 
 Responsible use of Large Language Models (LLMs)
 ===============================================
@@ -33,6 +121,7 @@ ARMI is used by TerraPower, LLC and other organizations to perform nuclear react
 1. All code, comments, and associated documentation generated by an LLM must be reviewed and edited for conciseness and correctness by a human before submitting a GitHub PR or Issue.
 2. Tests for code generated by an LLM shall be written by a human.
 3. Fully agentic PRs or Issues will not be accepted. (To that end, PR and Issue titles and descriptions shall be written by a human.)
+4. Pull Request reviews must be performed by humans.
 
 PRs and Issues that violate the above rules may be summarily closed.
 
@@ -74,7 +163,7 @@ environment, etc. This will help keep the amount of repeated code down.
 Also, do not **ever** code the following things into the code: user names, passwords, or file paths
 on your computer. Use environmental variables where possible and user-configurable settings
 elsewhere. You can also use the ``armi.ROOT`` variable (for the active code directory) or
-``armi.RES``, and some other useful root-level variables.
+``armi.RES`` (for the "resources" directory), and some other useful root-level variables.
 
 Avoid the global keyword
 ========================
