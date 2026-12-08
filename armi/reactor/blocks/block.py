@@ -742,6 +742,7 @@ class Block(composites.Composite):
             if isinstance(child, components.Component):
                 child.p.massHmBOL = hmMass
                 child.p.molesHmBOL = child.getHMMoles()
+                child.p.nHMAtBOL = child.getHMDens()
                 if child.p.molesHmBOL:
                     child.p.enrichmentBOL = child.getFissileMassEnrich()
 

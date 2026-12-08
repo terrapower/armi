@@ -250,7 +250,6 @@ def getBlockParameterDefinitions():
             "nHMAtBOL",
             units=f"atoms/(bn*{units.CM})",
             description="Ndens of heavy metal at BOL",
-            saveToDB=False,
         )
 
         pb.defParam(

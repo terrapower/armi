@@ -184,6 +184,13 @@ def getComponentParameterDefinitions():
             description="Total number of moles of heavy metal at BOL.",
         )
 
+        pb.defParam(
+            "nHMAtBOL",
+            units=f"atoms/(bn*{units.CM})",
+            default=0.0,
+            description="Heavy metal number density at BOL.",
+        )
+
         def _validatePinIndices(self, val):
             if val is not None:
                 # holds [0, 65_535] so at most, 65_535 pins per block
