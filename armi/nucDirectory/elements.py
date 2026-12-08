@@ -36,7 +36,6 @@ The element class structure is outlined :ref:`here <elements-class-diagram>`.
 
 .. pyreverse:: armi.nucDirectory.elements
     :align: center
-    :width: 75%
 
 Examples
 --------

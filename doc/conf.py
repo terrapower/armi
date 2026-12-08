@@ -262,7 +262,7 @@ extensions = [
     "sphinxcontrib.apidoc",
     "sphinxcontrib.jquery",  # see https://github.com/readthedocs/sphinx_rtd_theme/issues/1452
     "sphinxcontrib.plantuml",
-    "sphinxcontrib.test_reports",
+    "sphinx_test_reports",
     "sphinxext.opengraph",
 ]
 
@@ -366,7 +366,7 @@ html_logo = os.path.join(STATIC_DIR, "armiicon_24x24.ico")
 
 # Theme options are theme-specific and customize the look and feel of a theme further.
 html_theme_options = {
-    "display_version": True,
+    "version_selector": True,
     "logo_only": False,
     "prev_next_buttons_location": "bottom",
     "style_external_links": True,
@@ -486,28 +486,60 @@ if sys.platform.startswith("win"):
     image_converter_args = ["convert"]
 
 # sphinx-needs settings
-needs_statuses = [
-    dict(name=None, description="No status yet; not in any reviews"),
-    dict(
-        name="preliminary",
-        description="Requirement that will have its wording reviewed and/or does not have implementation/testing yet.",
-    ),
-    dict(
-        name="accepted",
-        description="Requirement that either has completed or will undergo TP-ENG-PROC-0013 Appendix D Part 1 review.",
-    ),
-]
+needs_fields = {
+    "status": {
+        "description": (
+            "Requirement lifecycle status. An omitted value means that the requirement has no status and is not "
+            "currently in review. 'preliminary' means the wording still requires review and/or implementation and "
+            "testing are incomplete. 'accepted' means the requirement has completed or will undergo TP-ENG-PROC-0013 "
+            "Appendix D Part 1 review."
+        ),
+        "schema": {
+            "enum": [
+                "preliminary",
+                "accepted",
+            ],
+        },
+    },
+    "acceptance_criteria": {
+        "description": "Acceptance criteria",
+        "schema": {
+            "type": "string",
+        },
+    },
+    "basis": {
+        "description": "Basis or rationale",
+        "schema": {
+            "type": "string",
+        },
+    },
+    "subtype": {
+        "description": "Project-specific subtype",
+        "schema": {
+            "type": "string",
+        },
+    },
+    # Migrated from global options (with updated syntax) to upgrade sphinx-needs to 9.3.0
+    "layout": {
+        "predicates": [
+            ("type == 'test'", "test_layout"),
+        ],
+    },
+    "result": {
+        "description": "Test result",
+        "schema": {
+            "type": "string",
+        },
+        "predicates": [
+            ("type == 'test'", "[[get_test_result()]]"),
+        ],
+    },
+}
 
-needs_extra_options = [
-    "acceptance_criteria",
-    "basis",
-    "subtype",
-]
-
-needs_extra_links = [
-    dict(option="tests", incoming="testing", outgoing="requirements"),
-    dict(option="implements", incoming="implementations", outgoing="requirements"),
-]
+needs_links = {
+    "tests": {"incoming": "testing", "outgoing": "requirements"},
+    "implements": {"incoming": "implementations", "outgoing": "requirements"},
+}
 
 needs_layouts = {
     "test_layout": {
@@ -537,11 +569,5 @@ needs_layouts = {
     },
 }
 
-needs_global_options = {
-    # Defaults for test tags
-    "layout": ("test_layout", "type=='test'"),
-    "result": ("[[get_test_result()]]", "type=='test'"),
-}
-
 # Formats need roles (reference to a req in text) as just the req ID
-needs_role_need_template = "{id}"
+needs_role_need_template = "{{ id }}"
