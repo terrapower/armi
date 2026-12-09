@@ -70,6 +70,8 @@ class RedistributeMass:
         self.setNewToCompNDens()
         if self.fromComp.p.molesHmBOL is not None and self.toComp.p.molesHmBOL is not None:
             self._adjustMassParams()
+        if self.fromComp.p.nHMAtBOL is not None and self.toComp.p.nHMAtBOL is not None:
+            self._adjustNdensParams()
         self._adjustPinNDens()
         self._adjustDetailedNDens()
         # Temperature change MUST go last because it can change the volume of the components
@@ -252,6 +254,15 @@ class RedistributeMass:
                 amountMoved = removalFrac * self.fromComp.p[paramName]
                 self.toComp.p[paramName] = self.toComp.p[paramName] + amountMoved
                 self.fromComp.p[paramName] = self.fromComp.p[paramName] - amountMoved
+
+    def _adjustNdensParams(self):
+        """Adjust nHMAtBOL on toComp."""
+        paramsToAdjust = ("nHMAtBOL",)
+        fromFrac = abs(self.deltaZTop) / self.toComp.height
+        toFrac = 1.0 - fromFrac
+        for paramName in paramsToAdjust:
+            if self.fromComp.p[paramName] is not None:
+                self.toComp.p[paramName] = self.toComp.p[paramName] * toFrac + self.fromComp.p[paramName] * fromFrac
 
     def _updateNumberDensityParameters(self, paramName: str):
         """Update some number density parameter.
