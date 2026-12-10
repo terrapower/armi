@@ -93,7 +93,6 @@ docs = [
     "nbsphinx-link==1.4.1", # Adds Jupyter NBs to Sphinx source root
     "nbsphinx==0.9.8", # Parses Jupyter notebooks
     "pandoc", # Must be in the path (to convert file formats)
-    "pylint", # Generates UML diagrams
     "pypdf", # Generating a single PDF file for the Sphinx documentation
     "setuptools",  # needed for conf.py tooling
     "sphinx-gallery==0.22.1", # Builds an HTML version of a Python script and puts it into a gallery
