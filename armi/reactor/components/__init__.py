@@ -16,14 +16,6 @@
 Components package contains components and shapes.
 
 These objects hold the dimensions, temperatures, composition, and shape of reactor primitives.
-
-.. _component-class-diagram:
-
-.. pyreverse:: armi.reactor.components -A -k --ignore=componentParameters.py
-    :align: center
-    :alt: Component class diagram
-
-    Class inheritance diagram for :py:mod:`armi.reactor.components`.
 """
 
 # ruff: noqa: F405, I001

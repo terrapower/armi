@@ -39,16 +39,6 @@ Examples
 >>> csm.createRepresentativeBlocks()
 >>> representativeBlockList = csm.representativeBlocks.values()
 >>> blockThatRepresentsBA = csm.representativeBlocks["BA"]
-
-The class diagram is provided in `xsgm-class-diagram`_
-
-.. _xsgm-class-diagram:
-
-.. pyreverse:: armi.physics.neutronics.crossSectionGroupManager
-    :align: center
-    :alt: XSGM class diagram
-
-    Class inheritance diagram for :py:mod:`crossSectionGroupManager`.
 """
 
 import collections
