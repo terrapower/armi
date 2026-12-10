@@ -30,14 +30,6 @@ Provide fundamental element information to be used throughout the framework and 
     dictionaries that are keyed by number of protons, element name, and element symbol. The module includes several
     helper functions for querying these global dictionaries.
 
-The element class structure is outlined :ref:`here <elements-class-diagram>`.
-
-.. _elements-class-diagram:
-
-.. pyreverse:: armi.nucDirectory.elements
-    :align: center
-    :width: 75%
-
 Examples
 --------
 >>> elements.byZ[92]

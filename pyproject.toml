@@ -87,35 +87,40 @@ docs = [
 #                                                                                    #
 # Officially, we build our docs with Python 3.13.                                    #
 ######################################################################################
-    "docutils==0.21.2", # Needed by sphinx-rtd-them
+    "docutils==0.22.4", # Needed by sphinx-rtd-theme
     "ipykernel>=6.0.0", # iPython kernel to run Jupyter notebooks
     "Jinja2==3.1.6", # Used in numpydoc and nbconvert
     "nbsphinx-link==1.4.1", # Adds Jupyter NBs to Sphinx source root
-    "nbsphinx==0.9.6", # Parses Jupyter notebooks
+    "nbsphinx==0.9.8", # Parses Jupyter notebooks
     "pandoc", # Must be in the path (to convert file formats)
-    "pylint", # Generates UML diagrams
     "pypdf", # Generating a single PDF file for the Sphinx documentation
     "setuptools",  # needed for conf.py tooling
-    "sphinx-gallery==0.13.0", # Builds an HTML version of a Python script and puts it into a gallery
-    "sphinx-needs==4.2.0", # Requirements traceability matrices for QA
-    "sphinx-rtd-theme==3.0.2", # Read-The-Docs theme for Sphinx
-    "sphinx-test-reports==1.1.0", # sphinx-needs test reports in the STR
-    "Sphinx==7.4.7", # central library used to build our docs
-    "sphinxcontrib-apidoc==0.5.0", # More easily document our API
+    "sphinx-gallery==0.22.1", # Builds an HTML version of a Python script and puts it into a gallery
+    "sphinx-needs==9.3.0", # Requirements traceability matrices for QA
+    "sphinx-rtd-theme==3.1.0", # Read-The-Docs theme for Sphinx
+    "sphinx-test-reports==4.0.0", # sphinx-needs test reports in the STR
+    "Sphinx==9.2.0", # central library used to build our docs
+    "sphinxcontrib-apidoc==0.6.0", # More easily document our API
     "sphinxcontrib-htmlhelp==2.1.0", # renders HTML help files
     "sphinxcontrib-jquery==4.1", # Handle missing jquery errors
-    "sphinxcontrib-jsmath==1.0.1", # display math in HTML via JavaScript
-    "sphinxcontrib-plantuml==0.30", # UML support in sphinx-needs
+    "sphinxcontrib-jsmath==2.0.0", # display math in HTML via JavaScript
+    "sphinxcontrib-plantuml==0.31", # UML support in sphinx-needs
     "sphinxcontrib-serializinghtml==2.0.0", # outputs “serialized” HTML files (json and pickle)
-    "sphinxext-opengraph==0.9.1", # Generates OpenGraph metadata to make cards for social media
-    "unittest-xml-reporting==3.2.0", # Allows us to generate junit XML test reports
+    "sphinxext-opengraph==0.13.0", # Generates OpenGraph metadata to make cards for social media
+    "unittest-xml-reporting==4.0.0", # Allows us to generate junit XML test reports
 ]
 
 [project.scripts]
 armi = "armi.__main__:main"
 
-[tool.setuptools.packages]
-find = {}
+[tool.setuptools.packages.find]
+include = ["armi*"]
+exclude = [
+    "armi.tests",
+    "armi.tests.*",
+    "armi.*.tests",
+    "armi.*.tests.*",
+]
 
 
 #######################################################################
@@ -263,46 +268,6 @@ ignore_errors = true
 #######################################################################
 [tool.setuptools.package-data]
 armi = [
-    "bookkeeping/tests/armiRunSmallest-A0000-aHist-ref.txt",
-    "matProps/tests/invalidTestFiles/*",
-    "matProps/tests/testDir1/*.yaml",
-    "matProps/tests/testDir2/*.yaml",
-    "matProps/tests/testDir3/*.yaml",
-    "matProps/tests/testDir4/*.yaml",
-    "matProps/tests/testMaterialsData/*",
-    "nuclearDataIO/cccc/tests/fixtures/labels.ascii",
-    "nuclearDataIO/cccc/tests/fixtures/labels.binary",
-    "nuclearDataIO/cccc/tests/fixtures/mc2v3.dlayxs",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.pwdint",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.rtflux",
-    "nuclearDataIO/cccc/tests/fixtures/simple_cartesian.rzflux",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.dif3d",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.geodst",
-    "nuclearDataIO/cccc/tests/fixtures/simple_hexz.nhflux",
-    "nuclearDataIO/tests/fixtures/AA.gamiso",
-    "nuclearDataIO/tests/fixtures/AA.pmatrx",
-    "nuclearDataIO/tests/fixtures/AB.gamiso",
-    "nuclearDataIO/tests/fixtures/AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/combined-AA-AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/combined-and-lumped-AA-AB.pmatrx",
-    "nuclearDataIO/tests/fixtures/ISOAA",
-    "nuclearDataIO/tests/fixtures/ISOAB",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.flux_ufg",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.gamiso",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.isotxs",
-    "nuclearDataIO/tests/fixtures/mc2v3-AA.pmatrx",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.gamiso",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.isotxs",
-    "nuclearDataIO/tests/fixtures/mc2v3-AB.pmatrx",
-    "nuclearDataIO/tests/library-file-generation",
-    "nuclearDataIO/tests/library-file-generation/*.inp",
-    "nuclearDataIO/tests/simple_hexz.inp",
-    "physics/neutronics/tests/ISOXA",
-    "physics/neutronics/tests/rzmflxYA",
     "resources/burn-chain.yaml",
     "resources/elements.dat",
     "resources/materials/*.yaml",
@@ -341,6 +306,4 @@ armi = [
     "testing/resources/armiRun-SHUFFLES.yaml",
     "testing/resources/COMPXS.ascii",
     "testing/resources/ISOAA",
-    "tests/tutorials",
-    "tests/tutorials/data_model.ipynb",
 ]
