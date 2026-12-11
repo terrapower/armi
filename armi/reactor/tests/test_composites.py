@@ -99,6 +99,10 @@ class TestCompositePattern(unittest.TestCase):
 
         # Make sure the Composite is within the Reactor
         _o, r = loadTestReactor(TESTING_ROOT, inputFileName="reactors/smallestTestReactor/armiRunSmallest.yaml")
+
+        # Allow DummyComposite to be added to block
+        b = r.core.getFirstBlock()
+        b._childType.append(DummyComposite)
         r.core.getFirstBlock().add(self.container)
         lib = nuclearDataIO.isotxs.readBinary(ISOAA_PATH)
         r.core.lib = lib
