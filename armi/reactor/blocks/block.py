@@ -63,7 +63,21 @@ _PitchDefiningComponent = Optional[Tuple[Type[Component], ...]]
 
 @dataclass
 class PinLikeCount:
-    """Helper, to simplify getPinLikeCounts, and the methods that depend on it."""
+    """Collection of Components in a Block with one shared Flag, grouped by spatial locator.
+
+    Supporting data type to make the method Block.getPinLikeCounts() cleaner and easier to parse.
+
+    The Components here are grouped by spatial locator, and if this object was created by Block.getPinLikeCounts(), then
+    all of the Components will share at least one Flag. But the total count of pin-like objects in this Block is
+    affected by the mult parameter.
+
+    Attributes
+    ----------
+    count : int
+        The number of pin-like objects (different from the length of comps by the factor mult).
+    comps : list[list[Component]]
+        Components (all with at least one shared Flag), grouped by spatial locator.
+    """
 
     count: int
     comps: list[list[Component]]
@@ -991,7 +1005,8 @@ class Block(composites.Composite):
     def getPinLikeCounts(self) -> dict[Flags, PinLikeCount]:
         """Helper method to find components that look like pins, grouped by PIN_LIKE_FLAGS flags.
 
-        This method is meant to help ``getPinLocations`` and ``getNumPins`` share the same base logic.
+        The Components grouped here will share both flags and a spatial locator. This method is meant to help
+        ``getPinLocations`` and ``getNumPins`` share the same base logic.
 
         Returns
         -------

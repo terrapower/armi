@@ -2920,6 +2920,7 @@ nuclide flags:
 
     def test_reassignOnSort(self):
         """Show the pin indices are reassigned when the block is sorted."""
+        # Make sure we get new block-level pin locations or else this test is meaningless
         with patch.object(self.block, "assignPinIndices") as patchAssign:
             self.block.sort()
 
