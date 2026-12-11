@@ -78,6 +78,7 @@ class Assembly(composites.Composite):
         self.lastLocationLabel = self.LOAD_QUEUE
         self.p.orientation = np.array((0.0, 0.0, 0.0))
         self.p.ringPosHist = []
+        self._childType = [blocks.Block]
 
     def __repr__(self):
         msg = "<{typeName} Assembly {name} at {loc}>".format(
@@ -187,6 +188,11 @@ class Assembly(composites.Composite):
             account for the new Block. In ``reestablishBlockOrder``, the Assembly spatialGrid is reinitialized and
             Block-wise spatialLocator and name objects are updated. The axial mesh and other Block geometry parameters
             are updated in ``calculateZCoords``.
+
+        Parameters
+        ----------
+        obj : Block
+            Block object to add.
         """
         self._checkPotentialChild(obj, "add")
         composites.Composite.add(self, obj)

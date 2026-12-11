@@ -116,9 +116,11 @@ class Composite(ArmiObject):
     _children: list["ArmiObject"]
 
     def __init__(self, name):
+        from armi.reactor.components.component import Component
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []
+        self._childType = [Composite, Component]
 
     def __setstate__(self, state):
         """Sets the state of this Composite."""
@@ -185,7 +187,7 @@ class Composite(ArmiObject):
         for item in seq:
             self.add(item)
 
-    def setChildType(childType)
+    def setChildType(self, childType):
         """Set the expected type of children Composite objects.
 
         Parameters
@@ -195,22 +197,28 @@ class Composite(ArmiObject):
             Certain invoking classes may restrict what is a valid childType. For example, a `Reactor` object
             should only contain a `Core` object, and nothing should contain a `Reactor` object.
         """
-        self._childType = type(obj)
+        from armi.reactor.components.component import Component
+        if not(issubclass(childType, Composite) or issubclass(childType, Component)):
+            raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
+        self._childType.append(childType)
 
     def add(self, obj):
         """Add one new child."""
         if obj in self:
             raise RuntimeError(f"Cannot add {obj} because it has already been added to {self}.")
-        elif not self._children:
+        elif not self._childType:
             self.setChildType(type(obj))
-        elif type(obj) != self._childType
-            raise ValueError(f"Composite tree object is of type {type(obj)}"
-                             f" but should of type {self._childType}")
+        if not isinstance(obj, tuple(self._childType)):
+            raise TypeError(f"Attempint to add composite tree object of type {type(obj)}"
+                             f" to object of type {type(self)} which allows the following"
+                             f" types as children: {self._childType}")
         obj.parent = self
         self._children.append(obj)
 
     def remove(self, obj):
         """Remove a particular child."""
+        if obj not in self._children:
+            raise ValueError(f"Cannot remove object {obj} as it is not a child of {self}")
         obj.parent = None
         obj.spatialLocator = obj.spatialLocator.detachedCopy()
         self._children.remove(obj)
