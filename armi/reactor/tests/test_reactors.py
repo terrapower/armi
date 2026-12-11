@@ -29,6 +29,7 @@ from armi.reactor import blocks, geometry, grids, reactors
 from armi.reactor.composites import Composite
 from armi.reactor.converters import geometryConverters
 from armi.reactor.converters.axialExpansionChanger import AxialExpansionChanger
+from armi.reactor.excoreStructure import ExcoreStructure
 from armi.reactor.flags import Flags
 from armi.reactor.grids.hexagonal import HexGrid
 from armi.reactor.spentFuelPool import SpentFuelPool
@@ -1216,13 +1217,50 @@ class TestCartesianReactor(TestReactor):
         self.r = self.o.r
 
     def test_add(self):
-        a = self.r.core.getFirstAssembly()
-        numA = len(a)
-        a.add(blocks.CartesianBlock("test cart block"))
-        self.assertEqual(len(a), numA + 1)
+        # A core already exists so make sure we cannot add a second one
+        core = self.r._children[0]
+        with self.assertRaisesRegex(ValueError, "Only one core may be specified at this time."):
+            from armi.reactor.cores import Core
 
+            c = Core("test core")
+            self.r.add(c)
+
+        # Remove core and try adding it again, check that _children are empty,
+        # then add the core again without any errors
+        self.r.remove(c)
+        self.r.remove(core)
+        assert not self.r._children
+        self.r.add(core)
+
+        # We should also able to add ex core structures
+        # First check that the excore attribute is empty,
+        # Add some excores without errors and ensure the excore is added as
+        # necessary, then remove the excore and recheck
+        assert not self.r.excore
+        excore = ExcoreStructure("test")
+        self.r.add(excore)
+        assert len(self.r.excore) == 1
+        self.r.remove(excore)
+        assert not self.r.excore
+
+        # An assembly should not be able to be added
         with self.assertRaises(TypeError):
-            a.add(blocks.HexBlock("test hex block"))
+            a = self.r.core.getFirstAssembly()
+            self.r.add(a)
+        # Nor a block
+        with self.assertRaises(TypeError):
+            self.r.add(blocks.HexBlock("test hex block"))
+        # Nor a component
+        with self.assertRaises(TypeError):
+            from armi.materials import createMaterialByName
+            from armi.reactor.components import Circle
+
+            material = createMaterialByName("HT9")
+            od = 2.0
+            iDim = 1.5
+            mult = 2
+            comp = Circle("Test", material=material, Tinput=20, Thot=300, od=od, id=iDim, mult=mult)
+            self.r.add(comp)
 
     def test_getAssemblyPitch(self):
         # Cartesian pitch should have 2 dims since it could be a rectangle that is not square.

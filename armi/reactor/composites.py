@@ -116,9 +116,12 @@ class Composite(ArmiObject):
     _children: list["ArmiObject"]
 
     def __init__(self, name):
+        from armi.reactor.components.component import Component
+
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []
+        self._childType = [Composite, Component]
 
     def __setstate__(self, state):
         """Sets the state of this Composite."""
@@ -185,15 +188,41 @@ class Composite(ArmiObject):
         for item in seq:
             self.add(item)
 
+    def setChildType(self, childType):
+        """Set the expected type of children Composite objects.
+
+        Parameters
+        ----------
+        childType : class
+            Type of class. This class must inherit the Composite class.
+            Certain invoking classes may restrict what is a valid childType. For example, a `Reactor` object
+            should only contain a `Core` object, and nothing should contain a `Reactor` object.
+        """
+        from armi.reactor.components.component import Component
+
+        if not (issubclass(childType, Composite) or issubclass(childType, Component)):
+            raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
+        self._childType.append(childType)
+
     def add(self, obj):
         """Add one new child."""
         if obj in self:
             raise RuntimeError(f"Cannot add {obj} because it has already been added to {self}.")
+        elif not self._childType:
+            self.setChildType(type(obj))
+        if not isinstance(obj, tuple(self._childType)):
+            raise TypeError(
+                f"Attempint to add composite tree object of type {type(obj)}"
+                f" to object of type {type(self)} which allows the following"
+                f" types as children: {self._childType}"
+            )
         obj.parent = self
         self._children.append(obj)
 
     def remove(self, obj):
         """Remove a particular child."""
+        if obj not in self._children:
+            raise ValueError(f"Cannot remove object {obj} as it is not a child of {self}")
         obj.parent = None
         obj.spatialLocator = obj.spatialLocator.detachedCopy()
         self._children.remove(obj)
@@ -241,7 +270,7 @@ class Composite(ArmiObject):
         # Derived shapes must come last so we temporarily change the order if we have one.
         from armi.reactor.components import DerivedShape
 
-        for child in children[:]:
+        for child in children:
             if isinstance(child, DerivedShape):
                 children.remove(child)
                 children.append(child)
@@ -606,7 +635,7 @@ class Composite(ArmiObject):
         """
         total = 0.0
         weightSum = 0.0
-        for child in self.getChildren(generationNum=generationNum):
+        for child in self.iterChildren(generationNum=generationNum):
             if child.hasFlags(typeSpec):
                 if weightingParam:
                     weight = child.p[weightingParam]
@@ -705,11 +734,10 @@ class Composite(ArmiObject):
         """Helper for getMinParam and getMaxParam."""
         maxP = (startingNum, None)
         realVal = 0.0
-        objs = self.getChildren(generationNum=generationNum)
-        for b in objs:
-            if b.hasFlags(typeSpec):
+        for c in self.iterChildren(generationNum=generationNum):
+            if c.hasFlags(typeSpec):
                 try:
-                    val = b.p[param]
+                    val = c.p[param]
                 except parameters.UnknownParameterError:
                     # No worries; not all Composite types are guaranteed to have the
                     # relevant parameter. It might be a good idea to more strongly
@@ -724,7 +752,7 @@ class Composite(ArmiObject):
                 else:
                     absVal = val
                 if compartor(absVal, maxP[0]):
-                    maxP = (absVal, b)
+                    maxP = (absVal, c)
                     realVal = val
         if returnObj:
             return realVal, maxP[1]
@@ -747,7 +775,7 @@ class Composite(ArmiObject):
 
     def removeAll(self):
         """Remove all children."""
-        for c in self.getChildren()[:]:
+        for c in self.getChildren():
             self.remove(c)
 
     def setChildren(self, items):
@@ -964,7 +992,7 @@ class Composite(ArmiObject):
         typeSpec : TypeSpec
             Requested type of the child
         """
-        for c in self.getChildren(deep):
+        for c in self.iterChildren(deep=deep):
             if c.hasFlags(typeSpec, exact=False):
                 yield True
             else:

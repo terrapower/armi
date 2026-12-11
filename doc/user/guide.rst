@@ -20,7 +20,9 @@ nuclear reactor in a tree structure. There are three primary classes to consider
    ``flow rates``, ``power``, ``flux``, etc.
 2. The :py:class:`Composite <armi.reactor.composites.Composite>` class represents high-level "containers" for smaller
    reactor bits, such as whole reactors, reactor cores, fuel assemblies, or vertical slices of assemblies called
-   'blocks'. This is the `Composite` class in Gang of Four.
+   'blocks'. This is the `Composite` class in Gang of Four. The direct children of a given ``Composite`` object generally must be of the same class. The two exceptions to this are a ``Reactor`` object -- which can contain a single ``Core`` and one
+   or more ``ExcoreStructure`` objects -- and a ``Block`` object -- which can contain any number of objects that
+   instatiate the ``Component`` class.
 3. The  :py:class:`Component <armi.reactor.components.component.Component>` class represents geometric objects within an
    assembly or block, such as fuel, bond, coolant, ducts, wires, etc. This is the `Leaf` class in Gang of Four.
 
@@ -30,7 +32,7 @@ In practice, the top of the data model is the
 :py:class:`ExcoreStructures <armi.reactor.excoreStructure.ExcoreStructure>`. An example
 ``ExcoreStructure`` might be a :py:class:`SpentFuelPool <armi.reactor.spentFuelPool.SpentFuelPool>`.
 
-The ``Core`` object in contains :py:class:`Assembly <armi.reactor.assemblies.Assembly>` objects, which are in turn
+The ``Core`` object contains :py:class:`Assembly <armi.reactor.assemblies.Assembly>` objects, which are in turn
 made up as a collection of :py:class:`Block <armi.reactor.blocks.Block>` objects. ``Block`` objects contain
 :py:class:`Component <armi.reactor.components.component.Component>` to represent fuel, cladding, coolant, etc.
 

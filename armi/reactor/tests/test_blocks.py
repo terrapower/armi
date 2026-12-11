@@ -1289,13 +1289,31 @@ class TestBlock(unittest.TestCase):
         numComps = len(self.block.getComponents())
 
         fuelDims = {"Tinput": 25.0, "Thot": 600, "od": 0.76, "id": 0.00, "mult": 127.0}
-
         newComp = components.Circle("fuel", "UZr", **fuelDims)
+
         self.block.add(newComp)
         self.assertEqual(numComps + 1, len(self.block.getComponents()))
 
         self.assertIn(newComp, self.block.getComponents())
         self.block.remove(newComp)
+        self.assertEqual(numComps, len(self.block.getComponents()))
+
+        # Should not be able to add Reactors
+        with self.assertRaises(TypeError):
+            r = tests.getEmptyHexReactor()
+            self.block.add(r)
+        # Nor a core
+        with self.assertRaises(TypeError):
+            from armi.reactor.cores import Core
+
+            c = Core("test core")
+            self.block.add(c)
+        # Nor assemblies (?)
+        with self.assertRaises(TypeError):
+            from armi.reactor.assemblies import Assembly
+
+            a = Assembly("dummy")
+            self.block.add(a)
 
     def test_extend(self):
         # generate a list of composites to extend onto this block

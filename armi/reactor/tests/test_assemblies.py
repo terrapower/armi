@@ -461,7 +461,7 @@ class TestAssembly(unittest.TestCase):
     def test_add(self):
         a = buildEmptyHexAssembly(1, 1)
 
-        # successfully add some Blocks to an Assembly
+        # Verify blocks of the right type can be successufully added to an Assembly
         for n in range(3):
             self.assertEqual(len(a), n)
             b = blocks.HexBlock("TestBlock")
@@ -470,8 +470,30 @@ class TestAssembly(unittest.TestCase):
             self.assertEqual(b.parent, a)
             self.assertEqual(len(a), n + 1)
 
+        # Mismatched blocks should not be able to be added
         with self.assertRaises(TypeError):
             a.add(blocks.CartesianBlock("Test Cart Block"))
+        # Nor a reactor
+        with self.assertRaises(TypeError):
+            r = getEmptyHexReactor()
+            a.add(r)
+        # Nor a core
+        with self.assertRaises(TypeError):
+            from armi.reactor.cores import Core
+
+            c = Core("test core")
+            a.add(c)
+        # Nor a component
+        with self.assertRaises(TypeError):
+            from armi.materials import createMaterialByName
+            from armi.reactor.components import Circle
+
+            material = createMaterialByName("HT9")
+            od = 2.0
+            iDim = 1.5
+            mult = 2
+            comp = Circle("Test", material=material, Tinput=20, Thot=300, od=od, id=iDim, mult=mult)
+            a.add(comp)
 
     def test_setBlockStack(self):
         a = buildEmptyHexAssembly(1, 1)

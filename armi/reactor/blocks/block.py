@@ -60,7 +60,7 @@ _PitchDefiningComponent = Optional[Tuple[Type[components.Component], ...]]
 
 class Block(composites.Composite):
     """
-    An axial slice of an assembly.
+    An axial slice of an assembly containing individual assembly components (i.e. fuel, cladding, coolant, etc.).
 
     Blocks are Composite objects with extra parameter bindings, and utility methods that let them
     play nicely with their containing Assembly.
@@ -89,6 +89,7 @@ class Block(composites.Composite):
         self.p.height = height
         self.p.heightBOL = height
         self.p.orientation = np.array((0.0, 0.0, 0.0))
+        self._childType = [components.Component]
 
         self.points = []
         self.macros = None
