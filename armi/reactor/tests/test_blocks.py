@@ -1299,18 +1299,18 @@ class TestBlock(unittest.TestCase):
         self.assertEqual(numComps, len(self.block.getComponents()))
 
         # Should not be able to add Reactors
-        with self.assertRaises(TypeError()):
-            r = getEmptyHexReactor()
+        with self.assertRaises(TypeError):
+            r = tests.getEmptyHexReactor()
             self.block.add(r)
         # Nor a core
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             from armi.reactor.cores import Core
             c = Core("test core")
             self.block.add(c)
         # Nor assemblies (?)
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             from armi.reactor.assemblies import Assembly
-            a = assemblies.Assembly("dummy")
+            a = Assembly("dummy")
             self.block.add(a)
 
     def test_extend(self):

@@ -474,16 +474,16 @@ class TestAssembly(unittest.TestCase):
         with self.assertRaises(TypeError):
             a.add(blocks.CartesianBlock("Test Cart Block"))
         # Nor a reactor
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             r = getEmptyHexReactor()
             a.add(r)
         # Nor a core
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             from armi.reactor.cores import Core
             c = Core("test core")
             a.add(c)
         # Nor a component
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             from armi.materials import createMaterialByName
             from armi.reactor.components import Circle
             material = createMaterialByName("HT9")

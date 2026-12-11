@@ -1219,11 +1219,14 @@ class TestCartesianReactor(TestReactor):
     def test_add(self):
         # A core already exists so make sure we cannot add a second one
         core = self.r._children[0]
-        with self.assertRaises(ValueError("Only one core may be specified at this time.")):
-            self.r.add(core)
-        p
+        with self.assertRaisesRegex(ValueError, "Only one core may be specified at this time."):
+            from armi.reactor.cores import Core
+            c = Core("test core")
+            self.r.add(c)
+
         # Remove core and try adding it again, check that _children are empty,
         # then add the core again without any errors
+        self.r.remove(c)
         self.r.remove(core)
         assert not self.r._children
         self.r.add(core)
@@ -1240,14 +1243,14 @@ class TestCartesianReactor(TestReactor):
         assert not self.r.excore
 
         # An assembly should not be able to be added
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             a = self.r.core.getFirstAssembly()
             self.r.add(a)
         # Nor a block
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             self.r.add(blocks.HexBlock("test hex block"))
         # Nor a component
-        with self.assertRaises(TypeError()):
+        with self.assertRaises(TypeError):
             from armi.materials import createMaterialByName
             from armi.reactor.components import Circle
             material = createMaterialByName("HT9")
