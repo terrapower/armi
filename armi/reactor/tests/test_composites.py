@@ -620,12 +620,26 @@ class TestCompositePattern(unittest.TestCase):
         lenContainer = len(self.container)
 
         # add a dummy leaf to the container
+        # and verify the container's size has increased by one
         leaf = DummyLeaf("duct 9", 99)
         leaf.setType("duct")
         self.container.add(leaf)
-
-        # verify the container's size has increased by one
         self.assertEqual(len(self.container), lenContainer + 1)
+
+        # Try adding the same leaf, expect RuntimeError
+        with self.assertRaisesRegex(RuntimeError, "Cannot add"):
+            self.container.add(leaf)
+
+        # Try removing something that's not there
+        leaf2 = DummyLeaf("duct 9", 99)
+        leaf2.setType("duct")
+        with self.assertRaisesRegex(ValueError, "Cannot remove"):
+            self.container.remove(leaf2)
+
+        # Ensure that removal works
+        # and verify the container's size has decreased by one
+        self.container.remove(leaf)
+        self.assertEqual(len(self.container), lenContainer)
 
     def test__add(self):
         """Test the internal __add__ function, which should just add the two children lists."""
