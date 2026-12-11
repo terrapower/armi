@@ -117,6 +117,7 @@ class Composite(ArmiObject):
 
     def __init__(self, name):
         from armi.reactor.components.component import Component
+
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []
@@ -198,7 +199,8 @@ class Composite(ArmiObject):
             should only contain a `Core` object, and nothing should contain a `Reactor` object.
         """
         from armi.reactor.components.component import Component
-        if not(issubclass(childType, Composite) or issubclass(childType, Component)):
+
+        if not (issubclass(childType, Composite) or issubclass(childType, Component)):
             raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
         self._childType.append(childType)
 
@@ -209,9 +211,11 @@ class Composite(ArmiObject):
         elif not self._childType:
             self.setChildType(type(obj))
         if not isinstance(obj, tuple(self._childType)):
-            raise TypeError(f"Attempint to add composite tree object of type {type(obj)}"
-                             f" to object of type {type(self)} which allows the following"
-                             f" types as children: {self._childType}")
+            raise TypeError(
+                f"Attempint to add composite tree object of type {type(obj)}"
+                f" to object of type {type(self)} which allows the following"
+                f" types as children: {self._childType}"
+            )
         obj.parent = self
         self._children.append(obj)
 

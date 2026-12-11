@@ -1305,11 +1305,13 @@ class TestBlock(unittest.TestCase):
         # Nor a core
         with self.assertRaises(TypeError):
             from armi.reactor.cores import Core
+
             c = Core("test core")
             self.block.add(c)
         # Nor assemblies (?)
         with self.assertRaises(TypeError):
             from armi.reactor.assemblies import Assembly
+
             a = Assembly("dummy")
             self.block.add(a)
 

@@ -1221,6 +1221,7 @@ class TestCartesianReactor(TestReactor):
         core = self.r._children[0]
         with self.assertRaisesRegex(ValueError, "Only one core may be specified at this time."):
             from armi.reactor.cores import Core
+
             c = Core("test core")
             self.r.add(c)
 
@@ -1253,6 +1254,7 @@ class TestCartesianReactor(TestReactor):
         with self.assertRaises(TypeError):
             from armi.materials import createMaterialByName
             from armi.reactor.components import Circle
+
             material = createMaterialByName("HT9")
             od = 2.0
             iDim = 1.5

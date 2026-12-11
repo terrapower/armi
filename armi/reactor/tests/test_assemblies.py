@@ -480,12 +480,14 @@ class TestAssembly(unittest.TestCase):
         # Nor a core
         with self.assertRaises(TypeError):
             from armi.reactor.cores import Core
+
             c = Core("test core")
             a.add(c)
         # Nor a component
         with self.assertRaises(TypeError):
             from armi.materials import createMaterialByName
             from armi.reactor.components import Circle
+
             material = createMaterialByName("HT9")
             od = 2.0
             iDim = 1.5

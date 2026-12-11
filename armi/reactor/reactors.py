@@ -122,7 +122,6 @@ class Reactor(composites.Composite):
                 nomen = "sfp"
             del self.excore[nomen]
 
-
     def incrementAssemNum(self):
         """
         Increase the max assembly number by one and returns the current value.
