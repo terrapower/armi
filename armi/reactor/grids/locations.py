@@ -59,7 +59,7 @@ class IndexLocation:
         return self.__class__(self[0] - that[0], self[1] - that[1], self[2] - that[2], None)
 
     def __repr__(self) -> str:
-        return "<{} @ ({},{:},{})>".format(self.__class__.__name__, self.i, self.j, self.k)
+        return f"<{self.__class__.__name__} @ ({self.i},{self.j},{self.k})>"
 
     def __getstate__(self) -> Hashable:
         """Used in pickling and deepcopy, this detaches the grid."""
@@ -118,8 +118,7 @@ class IndexLocation:
         selfR = abs(selfIndices).sum()
         thatR = abs(thatIndices).sum()
 
-        # this cannot be reduced to
-        #   return selfR < thatR or (selfIndices < thatIndices).any()
+        # This cannot be reduced to: return selfR < thatR or (selfIndices < thatIndices).any()
         # because the comparison is not symmetric.
         if selfR < thatR:
             return True
