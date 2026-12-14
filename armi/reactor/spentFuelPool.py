@@ -52,7 +52,7 @@ class SpentFuelPool(ExcoreStructure):
         ----------
         assem : Assembly
             The Assembly to add to the spent fuel pool
-        loc : LocationBase, optional
+        loc : IndexLocation, optional
             If provided, the assembly is inserted at this location.
             If it is not provided, the locator on the Assembly object will be used.
             If the Assembly's loc belongs to ``self.spatialGrid``, it will not be used.

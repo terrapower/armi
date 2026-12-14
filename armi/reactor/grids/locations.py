@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import math
-from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Hashable, Iterator, List, Optional, Tuple, Union
 
 import numpy as np
@@ -27,11 +26,16 @@ IJType = Tuple[int, int]
 IJKType = Tuple[int, int, int]
 
 
-class LocationBase(ABC):
+class IndexLocation:
     """
-    A namedtuple-like object for storing location information.
+    An immutable location representing one cell in a grid.
 
-    It's immutable (you can't set things after construction) and has names.
+    The locator is intimately tied to a grid and together, they represent a grid cell somewhere in
+    the coordinate system of the grid.
+
+    ``grid`` is not in the constructor (must be added after construction ) because the extra argument (grid) gives an
+    inconsistency between __init__ and __new__. Unfortunately this decision makes whipping up IndexLocations on the fly
+    awkward. But perhaps that's ok because they should only be created by their grids.
     """
 
     __slots__ = ("_i", "_j", "_k", "_grid")
@@ -41,6 +45,18 @@ class LocationBase(ABC):
         self._j = j
         self._k = k
         self._grid = grid
+
+    def __add__(self, that: Union[IJKType, "IndexLocation"]) -> "IndexLocation":
+        """
+        Enable adding with other objects like this and/or 3-tuples.
+
+        Tuples are needed so we can terminate the recursive additions with a (0,0,0) basis.
+        """
+        # New location is not associated with any particular grid.
+        return self.__class__(self[0] + that[0], self[1] + that[1], self[2] + that[2], None)
+
+    def __sub__(self, that: Union[IJKType, "IndexLocation"]) -> "IndexLocation":
+        return self.__class__(self[0] - that[0], self[1] - that[1], self[2] - that[2], None)
 
     def __repr__(self) -> str:
         return "<{} @ ({},{:},{})>".format(self.__class__.__name__, self.i, self.j, self.k)
@@ -53,21 +69,9 @@ class LocationBase(ABC):
         """Unpickle a locator, the grid will attach itself if it was also pickled, otherwise this will be detached."""
         self.__init__(*state)
 
-    @property
-    def i(self) -> int:
-        return self._i
-
-    @property
-    def j(self) -> int:
-        return self._j
-
-    @property
-    def k(self) -> int:
-        return self._k
-
-    @property
-    def grid(self) -> Optional["Grid"]:
-        return self._grid
+    def __len__(self) -> int:
+        """Returns 3, the number of directions."""
+        return 3
 
     def __getitem__(self, index: int) -> Union[int, "Grid"]:
         return (self.i, self.j, self.k, self.grid)[index]
@@ -83,14 +87,14 @@ class LocationBase(ABC):
         """
         return hash((self.i, self.j, self.k))
 
-    def __eq__(self, other: Union[IJKType, "LocationBase"]) -> bool:
+    def __eq__(self, other: Union[IJKType, "IndexLocation"]) -> bool:
         if isinstance(other, tuple):
             return (self.i, self.j, self.k) == other
-        if isinstance(other, LocationBase):
+        if isinstance(other, IndexLocation):
             return self.i == other.i and self.j == other.j and self.k == other.k and self.grid is other.grid
         return NotImplemented
 
-    def __lt__(self, that: "LocationBase") -> bool:
+    def __lt__(self, that: "IndexLocation") -> bool:
         """
         A Locationbase is less than another if the pseudo-radius is less, or if equal, in order any index is less.
 
@@ -128,54 +132,25 @@ class LocationBase(ABC):
 
             return False
 
-    def __len__(self) -> int:
-        """Returns 3, the number of directions."""
-        return 3
+    @property
+    def i(self) -> int:
+        return self._i
+
+    @property
+    def j(self) -> int:
+        return self._j
+
+    @property
+    def k(self) -> int:
+        return self._k
+
+    @property
+    def grid(self) -> Optional["Grid"]:
+        return self._grid
 
     def associate(self, grid: "Grid"):
         """Re-assign locator to another Grid."""
         self._grid = grid
-
-    @property
-    @abstractmethod
-    def indices(self) -> np.ndarray:
-        """Get the non-grid indices (i,j,k) of this locator.
-
-        This strips off the annoying ``grid`` tagalong which is there to ensure proper equality (i.e. (0,0,0) in a
-        storage rack is not equal to (0,0,0) in a core).
-
-        It is a numpy array for two reasons:
-
-        1. It can be added and subtracted for the recursive computations through different coordinate systems.
-        2. It can be written/read from the database.
-        """
-
-
-class IndexLocation(LocationBase):
-    """
-    An immutable location representing one cell in a grid.
-
-    The locator is intimately tied to a grid and together, they represent a grid cell somewhere in
-    the coordinate system of the grid.
-
-    ``grid`` is not in the constructor (must be added after construction ) because the extra argument (grid) gives an
-    inconsistency between __init__ and __new__. Unfortunately this decision makes whipping up IndexLocations on the fly
-    awkward. But perhaps that's ok because they should only be created by their grids.
-    """
-
-    __slots__ = ()
-
-    def __add__(self, that: Union[IJKType, "IndexLocation"]) -> "IndexLocation":
-        """
-        Enable adding with other objects like this and/or 3-tuples.
-
-        Tuples are needed so we can terminate the recursive additions with a (0,0,0) basis.
-        """
-        # New location is not associated with any particular grid.
-        return self.__class__(self[0] + that[0], self[1] + that[1], self[2] + that[2], None)
-
-    def __sub__(self, that: Union[IJKType, "IndexLocation"]) -> "IndexLocation":
-        return self.__class__(self[0] - that[0], self[1] - that[1], self[2] - that[2], None)
 
     def detachedCopy(self) -> "IndexLocation":
         """
@@ -308,7 +283,7 @@ class MultiIndexLocation(IndexLocation):
         ``IndexLocation`` objects.
     """
 
-    # MIL's cannot be hashed, so we need to scrape off the implementation from LocationBase. This raises some
+    # MIL's cannot be hashed, so we need to scrape off the implementation from IndexLocation. This raises some
     # interesting questions of substitutability of the various Location classes, which should be addressed.
     __hash__ = None
 
