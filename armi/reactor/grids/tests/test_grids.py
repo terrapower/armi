@@ -267,6 +267,59 @@ class TestIndexLocation(unittest.TestCase):
         self.assertEqual(coords1[1], 3)
         self.assertEqual(coords1[2], 0)
 
+    def test_associate(self):
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i = grids.IndexLocation(1, 3, 4, None)
+        self.assertIsNone(i.grid)
+
+        i.associate(coreGrid)
+        self.assertEqual(i.grid, coreGrid)
+
+    def test_detachedCopy(self):
+        i0 = grids.IndexLocation(1, 3, 4, None)
+        i1 = i0.detachedCopy()
+        self.assertEqual(i0, i1)
+
+    def test_parentLocation(self):
+        i0 = grids.IndexLocation(1, 3, 4, None)
+        self.assertIsNone(i0.parentLocation)
+
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        self.assertIsNone(i1.parentLocation)
+
+    def test_indices(self):
+        i = grids.IndexLocation(1, 2, 3, None).indices
+        self.assertEqual(i[0], 1)
+        self.assertEqual(i[1], 2)
+        self.assertEqual(i[2], 3)
+
+    def test_getCompleteIndices(self):
+        i = grids.IndexLocation(1, 2, 3, None).getCompleteIndices()
+        self.assertEqual(i[0], 1)
+        self.assertEqual(i[1], 2)
+        self.assertEqual(i[2], 3)
+
+    def test_getGlobalCoordinates(self):
+        pass
+
+    def test_getGlobalCellBase(self):
+        pass
+
+    def test_getGlobalCellTop(self):
+        pass
+
+    def test_getRingPos(self):
+        pass
+
+    def test_getSymmetricEquivalents(self):
+        pass
+
+    def test_distanceTo(self):
+        pass
+
 
 class TestGrid(unittest.TestCase):
     def test_basicPosition(self):
