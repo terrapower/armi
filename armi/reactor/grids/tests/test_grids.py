@@ -255,10 +255,12 @@ class TestIndexLocation(unittest.TestCase):
         self.assertEqual(iSum.k, 4)
 
     def test_getLocalCoordinates(self):
+        # null case: no grid
         i0 = grids.IndexLocation(1, 3, 4, None)
         with self.assertRaises(ValueError):
             coords1 = i0.getLocalCoordinates()
 
+        # example 1
         core = MockArmiObject()
         coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
         i1 = grids.IndexLocation(1, 3, 4, coreGrid)
@@ -282,9 +284,11 @@ class TestIndexLocation(unittest.TestCase):
         self.assertEqual(i0, i1)
 
     def test_parentLocation(self):
+        # null case: no grid
         i0 = grids.IndexLocation(1, 3, 4, None)
         self.assertIsNone(i0.parentLocation)
 
+        # example 1
         core = MockArmiObject()
         coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
         i1 = grids.IndexLocation(1, 3, 4, coreGrid)
@@ -303,22 +307,86 @@ class TestIndexLocation(unittest.TestCase):
         self.assertEqual(i[2], 3)
 
     def test_getGlobalCoordinates(self):
-        pass
+        # null case: no grid
+        i = grids.IndexLocation(1, 2, 3, None)
+        with self.assertRaises(ValueError):
+            i.getGlobalCoordinates()
+
+        # example 1
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        coords1 = i1.getGlobalCoordinates()
+        self.assertEqual(coords1[0], 1)
+        self.assertEqual(coords1[1], 3)
+        self.assertEqual(coords1[2], 0)
 
     def test_getGlobalCellBase(self):
-        pass
+        # null case: no grid
+        i = grids.IndexLocation(1, 2, 3, None)
+        with self.assertRaises(AttributeError):
+            i.getGlobalCellBase()
+
+        # example 1
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        cellBase = i1.getGlobalCellBase()
+        self.assertEqual(cellBase[0], 0.5)
+        self.assertEqual(cellBase[1], 2.5)
+        self.assertEqual(cellBase[2], 0)
 
     def test_getGlobalCellTop(self):
-        pass
+        # null case: no grid
+        i = grids.IndexLocation(1, 2, 3, None)
+        with self.assertRaises(AttributeError):
+            i.getGlobalCellTop()
+
+        # example 1
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        cellBase = i1.getGlobalCellTop()
+        self.assertEqual(cellBase[0], 1.5)
+        self.assertEqual(cellBase[1], 3.5)
+        self.assertEqual(cellBase[2], 0)
 
     def test_getRingPos(self):
-        pass
+        # null case: no grid
+        i = grids.IndexLocation(1, 2, 3, None)
+        with self.assertRaises(AttributeError):
+            i.getRingPos()
 
-    def test_getSymmetricEquivalents(self):
-        pass
+        # example 0
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i0 = grids.IndexLocation(0, 0, 0, coreGrid)
+        ringPos = i0.getRingPos()
+        self.assertEqual(ringPos[0], 1)
+        self.assertEqual(ringPos[1], 1)
+
+        # example 1
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        ringPos = i1.getRingPos()
+        self.assertEqual(ringPos[0], 4)
+        self.assertEqual(ringPos[1], 3)
+
+        # example 2
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i2 = grids.IndexLocation(3, 2, 1, coreGrid)
+        ringPos = i2.getRingPos()
+        self.assertEqual(ringPos[0], 4)
+        self.assertEqual(ringPos[1], 24)
 
     def test_distanceTo(self):
-        pass
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i0 = grids.IndexLocation(0, 0, 0, coreGrid)
+        i1 = grids.IndexLocation(1, 1, 0, coreGrid)
+        self.assertEqual(i0.distanceTo(i1), math.sqrt(2))
+        i1 = grids.IndexLocation(2, 2, 0, coreGrid)
+        self.assertEqual(i0.distanceTo(i1), 2 * math.sqrt(2))
 
 
 class TestGrid(unittest.TestCase):
