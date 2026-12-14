@@ -204,6 +204,70 @@ class TestSpatialLocator(unittest.TestCase):
         assert_allclose(pinIndexLoc.getCompleteIndices(), (1, 5, 0))
 
 
+class TestIndexLocation(unittest.TestCase):
+    def test_eq(self):
+        i0 = grids.IndexLocation(0, 0, 0, None)
+        i00 = grids.IndexLocation(0, 0, 0, None)
+        i1 = grids.IndexLocation(1, 0, 0, None)
+        self.assertFalse(i0 == i1)
+        self.assertTrue(i0 == i0)
+        self.assertTrue(i1 == i1)
+        self.assertTrue(i0 == i00)
+
+    def test_len(self):
+        i0 = grids.IndexLocation(0, 0, 0, None)
+        i00 = grids.IndexLocation(0, 0, 0, None)
+        i1 = grids.IndexLocation(1, 0, 0, None)
+        self.assertEqual(len(i0), 3)
+        self.assertEqual(len(i00), 3)
+        self.assertEqual(len(i1), 3)
+
+    def test_getstate(self):
+        i = grids.IndexLocation(1, 2, 3, None)
+        self.assertEqual(i[0], 1)
+        self.assertEqual(i[1], 2)
+        self.assertEqual(i[2], 3)
+
+    def test_lt(self):
+        i0 = grids.IndexLocation(0, 0, 0, None)
+        i1 = grids.IndexLocation(1, 3, 4, None)
+        i2 = grids.IndexLocation(2, 3, 4, None)
+        i2n = grids.IndexLocation(-2, 3, 4, None)
+        self.assertTrue(i0 < i2)
+        self.assertFalse(i0 > i2)
+        self.assertTrue(i0 < i1)
+        self.assertTrue(i0 < i2n)
+
+    def test_sub(self):
+        i0 = grids.IndexLocation(0, 1, 0, None)
+        i1 = grids.IndexLocation(1, 3, 4, None)
+        diff = i1 - i0
+        self.assertEqual(diff.i, 1)
+        self.assertEqual(diff.j, 2)
+        self.assertEqual(diff.k, 4)
+
+    def test_add(self):
+        i0 = grids.IndexLocation(0, 1, 0, None)
+        i1 = grids.IndexLocation(1, 3, 4, None)
+        iSum = i0 + i1
+        self.assertEqual(iSum.i, 1)
+        self.assertEqual(iSum.j, 4)
+        self.assertEqual(iSum.k, 4)
+
+    def test_getLocalCoordinates(self):
+        i0 = grids.IndexLocation(1, 3, 4, None)
+        with self.assertRaises(ValueError):
+            coords1 = i0.getLocalCoordinates()
+
+        core = MockArmiObject()
+        coreGrid = grids.CartesianGrid.fromRectangle(1.0, 1.0, armiObject=core)
+        i1 = grids.IndexLocation(1, 3, 4, coreGrid)
+        coords1 = i1.getLocalCoordinates()
+        self.assertEqual(coords1[0], 1)
+        self.assertEqual(coords1[1], 3)
+        self.assertEqual(coords1[2], 0)
+
+
 class TestGrid(unittest.TestCase):
     def test_basicPosition(self):
         """
