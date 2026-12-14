@@ -15,6 +15,7 @@
 
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import get_start_method
 from pathlib import Path
 
 from armi import apps, getApp, runLog
@@ -58,10 +59,12 @@ def _workerInit(app: apps.App, /):
 
     armi._app = app
 
-    from armi import parameters
+    if get_start_method() == "spawn":
+        # fresh python interpreter => apply some globals from the app's plugin manager
+        from armi import parameters
 
-    parameters.collectPluginParameters(app.pluginManager)
-    parameters.applyAllParameters()
+        parameters.collectPluginParameters(app.pluginManager)
+        parameters.applyAllParameters()
 
 
 def collectAcrossStates[T](
