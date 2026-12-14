@@ -31,6 +31,7 @@ T = typing.TypeVar("T")
 def _workerMiddle(
     f: Callable[[Reactor], T], dbf: str | Path, statepoint: tuple[int, int] | tuple[int, int, str | None]
 ) -> T:
+    """Function that loads the db and processing the user-requested state point."""
     statePointName = statepoint[2] if len(statepoint) == 3 else None
     with Database(dbf, "r") as db:
         # Use allowMissing=True to support opening databases created with different
