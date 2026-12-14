@@ -13,6 +13,7 @@
 # limitations under the License.
 """Multiprocessing capabilities for processing database statepoints."""
 
+import typing
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_start_method
@@ -22,8 +23,12 @@ from armi import apps, getApp, runLog
 from armi.bookkeeping.db import Database
 from armi.reactor.reactors import Reactor
 
+# NOTE After we drop support for python < 3.12, we can use generics in the function def
+#      like collectAcrossStates[T] but for now we need this TypeVar
+T = typing.TypeVar("T")
 
-def _workerMiddle[T](
+
+def _workerMiddle(
     f: Callable[[Reactor], T], dbf: str | Path, statepoint: tuple[int, int] | tuple[int, int, str | None]
 ) -> T:
     statePointName = statepoint[2] if len(statepoint) == 3 else None
@@ -67,7 +72,7 @@ def _workerInit(app: apps.App, /):
         parameters.applyAllParameters()
 
 
-def collectAcrossStates[T](
+def collectAcrossStates(
     dbf: str | Path,
     f: Callable[[Reactor], T],
     /,
