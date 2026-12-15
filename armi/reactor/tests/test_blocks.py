@@ -26,7 +26,7 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-from armi import materials, runLog, settings, tests
+from armi import materials, runLog, settings
 from armi.nucDirectory import nucDir
 from armi.nucDirectory.nuclideBases import NuclideBases
 from armi.nuclearDataIO import xsCollections
@@ -46,6 +46,7 @@ from armi.testing import (
     buildMixedPinAssembly,
     buildSimpleFuelHexBlock,
     getEmptyCartesianReactor,
+    getEmptyHexReactor,
     loadTestReactor,
     mockRunLogs,
 )
@@ -71,7 +72,7 @@ class TestDetailedNDensUpdate(unittest.TestCase):
         with io.StringIO(FULL_BP) as stream:
             bps = blueprints.Blueprints.load(stream)
             bps._prepConstruction(cs)
-            self.r = tests.getEmptyHexReactor()
+            self.r = getEmptyHexReactor()
             self.r.blueprints = bps
             a = buildEmptyHexAssembly(numBlocks=1, assemNum=0)
             a.add(buildSimpleFuelHexBlock())
@@ -1958,7 +1959,7 @@ class TestBlock(unittest.TestCase):
         block.setHeight(1)
         block.p.xsType = "A"
 
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         assembly = buildEmptyHexAssembly(1, 1, r=r)
         assembly.add(block)
         r.core.add(assembly)
@@ -2143,7 +2144,7 @@ class TestHexBlock(unittest.TestCase):
             )
         )
         self.hexBlock.add(components.DerivedShape("coolant", "Sodium", Tinput=273.0, Thot=273.0))
-        self.r = tests.getEmptyHexReactor()
+        self.r = getEmptyHexReactor()
         self.hexBlock.autoCreateSpatialGrids(self.r.core.spatialGrid)
         a = buildEmptyHexAssembly(1, 1)
         a.add(self.hexBlock)
