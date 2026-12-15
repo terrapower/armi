@@ -30,12 +30,9 @@ class IndexLocation:
     """
     An immutable location representing one cell in a grid.
 
-    The locator is intimately tied to a grid and together, they represent a grid cell somewhere in
-    the coordinate system of the grid.
-
-    ``grid`` is not in the constructor (must be added after construction ) because the extra argument (grid) gives an
-    inconsistency between __init__ and __new__. Unfortunately this decision makes whipping up IndexLocations on the fly
-    awkward. But perhaps that's ok because they should only be created by their grids.
+    The locator represents a grid cell a the coordinate system defined by the grid. The ``grid`` argument is often not
+    provided to the constructor (and must be added after construction) because the extra argument (grid) gives an
+    inconsistency between __init__ and __new__. This can be awkward in unit tests.
     """
 
     __slots__ = ("_i", "_j", "_k", "_grid")
