@@ -51,7 +51,7 @@ class ExcoreStructure(Composite):
         ----------
         assem : ArmiObject
             Any generic ArmiObject to add to the structure.
-        loc : LocationBase, optional
+        loc : IndexLocation, optional
             The location on this structure's grid. If omitted, will come from the object.
         """
         # if a location is not provided, we demand the object has one

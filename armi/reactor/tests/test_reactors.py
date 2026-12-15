@@ -445,7 +445,7 @@ class TestHexReactor(TestReactor):
 
         # make sure that the loaded reactor and grid are aligned
         self.assertIs(loaded.core.spatialGrid.armiObject, loaded.core)
-        self.assertTrue(all(isinstance(key, grids.LocationBase) for key in loaded.core.childrenByLocator.keys()))
+        self.assertTrue(all(isinstance(key, grids.IndexLocation) for key in loaded.core.childrenByLocator.keys()))
         loc = loaded.core.spatialGrid[0, 0, 0]
         loaded.core.sortAssemsByRing()
         self.r.core.sortAssemsByRing()
