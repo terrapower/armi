@@ -65,7 +65,7 @@ def _workerInit(app: apps.App, /):
 
     armi._app = app
 
-    if get_start_method() == "spawn":
+    if get_start_method() != "fork":
         # fresh python interpreter => apply some globals from the app's plugin manager
         from armi import parameters
 
