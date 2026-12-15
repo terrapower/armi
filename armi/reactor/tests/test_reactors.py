@@ -37,7 +37,6 @@ from armi.settings.fwSettings.globalSettings import (
     CONF_SORT_REACTOR,
 )
 from armi.testing import (
-    TEST_ROOT,  # noqa: F401
     TESTING_ROOT,
     buildOperatorOfEmptyCartesianBlocks,
     loadTestReactor,
