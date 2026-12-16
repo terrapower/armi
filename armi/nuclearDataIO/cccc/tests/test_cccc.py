@@ -20,7 +20,7 @@ from armi.nuclearDataIO import cccc
 
 
 class MockBinaryRecordReader(cccc.BinaryRecordReader):
-    """For testing purposes only, this class reverses an optimization in BinaryRecordReader by removing _readMatrix()."""
+    """For testing purposes only; this class reverses an optimization in BinaryRecordReader by removing _readMatrix."""
 
     def rwMatrix(self, contents, *shape):
         return cccc.BinaryRecordReader.readMatrix(self, contents, *shape)
