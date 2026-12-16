@@ -85,19 +85,6 @@ class TestCcccBinaryRecord(unittest.TestCase):
             self.assertEqual(value, reader.rwString(None, size))
         self.assertEqual(size, writer.numBytes)
 
-    def test_optimizedReaderMatchesSimple(self):
-        """Ensure the optimized BinaryRecordReader._readMatrix does not affect the output."""
-        value = "Howdy, partner!"
-        size = 8 * 8
-        for readerClass in [self.readerClass, MockBinaryRecordReader]:
-            stream = self.streamCls()
-            with self.writerClass(stream) as writer:
-                writer.rwString(value, size)
-            with readerClass(self.streamCls(stream.getvalue())) as reader:
-                self.assertEqual(writer.numBytes, reader.numBytes)
-                self.assertEqual(value, reader.rwString(None, size))
-            self.assertEqual(size, writer.numBytes)
-
     def test_readPartialRecord(self):
         """Not reading an entire record raises an exception."""
         # Create a record with two pieces of data, and only read one
@@ -124,6 +111,25 @@ class TestCcccBinaryRecord(unittest.TestCase):
             with self.readerClass(self.streamCls(stream.getvalue())) as reader:
                 self.assertEqual(value, reader.rwInt(None))
                 self.assertEqual(4, reader.rwInt(None))
+
+
+class TestOptimizedBinaryRecord(TestCcccBinaryRecord):
+    """Testing that the optimized BinaryRecordReader matches the older, unoptimized version."""
+
+    def test_optimizedReaderMatchesSimple(self):
+        """Ensure the optimized BinaryRecordReader._readMatrix does not affect the output."""
+        value = "Howdy, partner!"
+        size = 8 * 8
+        for readerClass in [self.readerClass, MockBinaryRecordReader]:
+            print(readerClass)
+            stream = self.streamCls()
+            with self.writerClass(stream) as writer:
+                writer.rwString(value, size)
+
+            with readerClass(self.streamCls(stream.getvalue())) as reader:
+                self.assertEqual(writer.numBytes, reader.numBytes)
+                self.assertEqual(value, reader.rwString(None, size))
+            self.assertEqual(size, writer.numBytes)
 
 
 class TestCcccAsciiRecord(TestCcccBinaryRecord):
