@@ -679,8 +679,7 @@ class StreamWithDataContainer(Stream):
     """
     A cccc.Stream that reads/writes to a specialized data container.
 
-    This is a relatively common pattern so some of the boilerplate
-    is handled here.
+    This is a relatively common pattern so some of the boilerplate is handled here.
 
     Warning
     -------
@@ -688,8 +687,7 @@ class StreamWithDataContainer(Stream):
 
     Notes
     -----
-    It should be possible to fully merge this with ``Stream``, which may make
-    this a little less confusing.
+    It should be possible to fully merge this with ``Stream``, which may make this a little less confusing.
     """
 
     def __init__(self, data: DataContainer, fileName: str, fileMode: str):

@@ -19,7 +19,8 @@ from armi import nuclearDataIO
 from armi.nucDirectory.nuclideBases import NuclideBases
 from armi.nuclearDataIO import xsLibraries
 from armi.nuclearDataIO.cccc import isotxs
-from armi.testing import ISOAA_PATH
+from armi.nuclearDataIO.xsNuclides import XSNuclide
+from armi.testing import ISOAA_PATH, mockRunLogs
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
 
 
@@ -58,6 +59,39 @@ class TestIsotxs(unittest.TestCase):
             self.assertIsNotNone(nuc)
             with self.assertRaises(KeyError):
                 lib.getNuclide("nonexistent", "zz")
+
+    def test_compareSet(self):
+        with TemporaryDirectoryChanger():
+            origLib = isotxs.readBinary(ISOAA_PATH)
+
+            fname = self._testMethodName + "temp-aa.isotxs"
+            isotxs.writeBinary(origLib, fname)
+            fname2 = self._testMethodName + "temp-ab.isotxs"
+            isotxs.writeBinary(origLib, fname2)
+
+            with mockRunLogs.BufferLog() as mock:
+                self.assertEqual(len(mock.getStdout()), 0)
+                isotxs.compareSet([fname, fname2])
+                stdOut = mock.getStdout()
+                self.assertGreater(len(stdOut), 700)
+                self.assertLess(len(stdOut), 1000)
+                self.assertIn("the following libraries", stdOut)
+
+    def test_addDummyNuclidesToLibrary(self):
+        dummyNuclides = [XSNuclide(None, "U238AA")]
+        xsLib = xsLibraries.IsotxsLibrary()
+        before = xsLib.getNuclides("")
+        self.assertEqual(len(xsLib.xsIDs), 0)
+        self.assertTrue(isotxs.addDummyNuclidesToLibrary(xsLib, dummyNuclides))
+        self.assertEqual(len(xsLib.xsIDs), 1)
+        self.assertEqual(list(xsLib.xsIDs)[0], "38")
+
+        after = xsLib.getNuclides("")
+        self.assertGreater(len(after), len(before))
+
+        diff = set(after).difference(set(before))
+        self.assertEqual(len(diff), 1)
+        self.assertEqual(list(diff)[0].xsId, "38")
 
     def test_isotxsGeneralData(self):
         nucs = self.lib.nuclides
