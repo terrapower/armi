@@ -17,7 +17,7 @@ import pathlib
 from unittest import TestCase
 
 from armi.bookkeeping.db import Database
-from armi.bookkeeping.db.mproc import collectAcrossStates
+from armi.bookkeeping.db.utils import collectAcrossStates
 from armi.testing import loadTestReactor
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
 
