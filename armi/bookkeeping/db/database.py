@@ -122,7 +122,7 @@ class Database:
     # DB timenode matching. Please see genTimeSteps for details.
     timeNodeGroupPattern = re.compile(r"^c(\d\d)n(\d\d)([a-zA-Z]{0,9})$")
 
-    def __init__(self, fileName: os.PathLike, permission: str = "r"):
+    def __init__(self, fileName: os.PathLike | str, permission: str = "r"):
         """
         Create a new Database object.
 
