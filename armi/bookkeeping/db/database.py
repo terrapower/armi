@@ -1545,8 +1545,8 @@ class Database:
 
 
 def packSpecialData(
-    arrayData: [np.ndarray, JaggedArray], paramName: str
-) -> Tuple[Optional[np.ndarray], Dict[str, Any]]:
+    arrayData: tuple[np.ndarray, JaggedArray], paramName: str
+) -> tuple[np.ndarray | None, dict[str, Any]]:
     """
     Reduce data that wouldn't otherwise play nicely with HDF5/numpy arrays to a format that will.
 
