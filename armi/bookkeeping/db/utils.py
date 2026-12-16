@@ -76,7 +76,6 @@ def _workerInit(app: apps.App, /):
 def collectAcrossStates(
     dbf: str | Path,
     f: Callable[[Reactor], T],
-    /,
 ) -> dict[tuple, T]:
     """Apply a processing function to statepoints in a database in parallel.
 
