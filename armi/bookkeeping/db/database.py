@@ -546,9 +546,7 @@ class Database:
         if self.h5db is not None:
             del self.h5db[name]
 
-    def genTimeStepGroups(
-        self, timeSteps: Sequence[Tuple[int, int]] = None
-    ) -> Generator[h5py._hl.group.Group, None, None]:
+    def genTimeStepGroups(self, timeSteps: Sequence[Tuple[int, int]] = None) -> Generator[h5py.Group, None, None]:
         """Returns a generator of HDF5 Groups for all time nodes, or for the passed selection."""
         assert self.h5db is not None, "Must open the database before calling genTimeStepGroups"
         if timeSteps is None:
