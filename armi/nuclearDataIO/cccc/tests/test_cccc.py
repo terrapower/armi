@@ -121,7 +121,6 @@ class TestOptimizedBinaryRecord(TestCcccBinaryRecord):
         value = "Howdy, partner!"
         size = 8 * 8
         for readerClass in [self.readerClass, MockBinaryRecordReader]:
-            print(readerClass)
             stream = self.streamCls()
             with self.writerClass(stream) as writer:
                 writer.rwString(value, size)
