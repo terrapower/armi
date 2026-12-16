@@ -26,13 +26,11 @@ from armi.testing import (  # noqa: F401
     ARMI_RUN_PATH,
     COMPXS_PATH,
     ISOAA_PATH,
+    TESTING_ROOT,
     getEmptyCartesianReactor,
     getEmptyHexReactor,
     mockRunLogs,
 )
-
-TEST_ROOT = os.path.dirname(os.path.abspath(__file__))
-TESTING_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testing")
 
 
 class Fixture:
