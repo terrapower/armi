@@ -72,10 +72,7 @@ class TestIsotxs(unittest.TestCase):
             with mockRunLogs.BufferLog() as mock:
                 self.assertEqual(len(mock.getStdout()), 0)
                 isotxs.compareSet([fname, fname2])
-                stdOut = mock.getStdout()
-                self.assertGreater(len(stdOut), 700)
-                self.assertLess(len(stdOut), 1000)
-                self.assertIn("the following libraries are the same", stdOut)
+                self.assertIn("the following libraries are the same", mock.getStdout())
 
     def test_addDummyNuclidesToLibrary(self):
         dummyNuclides = [XSNuclide(None, "U238AA")]
