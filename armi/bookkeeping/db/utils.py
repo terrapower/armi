@@ -79,6 +79,16 @@ def collectAcrossStates(
 ) -> dict[tuple, T]:
     """Apply a processing function to statepoints in a database in parallel.
 
+    This is intended to be a post-processing utility. Given you have some database
+    from a run, you want to collect data across each of the statepoints. You have some
+    processing function ``f`` that takes a reactor, does some processing, and returns
+    useful data from that reactor. This function will
+
+    1. distribute the work across all the statepoints in the database,
+    2. load a reactor at each statepoint,
+    3. pass the reactor to the function ``f`` and collect output type ``T``
+    4. return a dictionary with all the results, keyed by their cycle/node/name statepoints
+
     Parameters
     ----------
     dbf
