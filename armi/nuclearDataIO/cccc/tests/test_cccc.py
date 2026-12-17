@@ -156,10 +156,10 @@ class TestCcccAsciiRecord(TestCcccBinaryRecord):
     def setUp(self):
         self.streamCls = io.StringIO
 
-    def test_write_buffer_to_stream(self):
+    def test_writeBufferToStream(self):
         reader = self.readerClass(self.streamCls())
         reader.data = [str(i) for i in range(io.DEFAULT_BUFFER_SIZE + 12)]
-        reader._write_buffer_to_stream(10)
+        reader._writeBufferToStream(10)
         # numBytes is only updated in various workflows
         self.assertEqual(reader._getPackedNumBytes(), 0)
 

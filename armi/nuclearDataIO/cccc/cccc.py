@@ -429,7 +429,7 @@ class BinaryRecordWriter(IORecord):
             packedNumBytes = self._getPackedNumBytes()
             self._stream.write(packedNumBytes)
         for i in range(0, len(self.data) + 1, io.DEFAULT_BUFFER_SIZE):
-            self._write_buffer_to_stream(i)
+            self._writeBufferToStream(i)
 
         if self._hasRecordBoundaries:
             self._stream.write(packedNumBytes)
@@ -438,7 +438,7 @@ class BinaryRecordWriter(IORecord):
     def _getPackedNumBytes(self):
         return struct.pack("i", self.numBytes)
 
-    def _write_buffer_to_stream(self, i):
+    def _writeBufferToStream(self, i):
         self._stream.write(b"".join(self.data[i : i + io.DEFAULT_BUFFER_SIZE]))
 
     def rwInt(self, val):
@@ -495,7 +495,7 @@ class AsciiRecordReader(BinaryRecordReader):
     def _getPackedNumBytes(self):
         return self.numBytes
 
-    def _write_buffer_to_stream(self, i):
+    def _writeBufferToStream(self, i):
         self._stream.write("".join(self.data[i : i + io.DEFAULT_BUFFER_SIZE]))
 
     def rwInt(self, val):
