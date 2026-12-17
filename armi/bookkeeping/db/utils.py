@@ -138,13 +138,19 @@ def collectAcrossStates(
     # Split up the states specific to this MPI worker
     localStates = tuple(mpiActions.MpiAction.mpiIter(allStates))
 
-    runLog.important(f"Processing {len(localStates)} states of {len(allStates)} from {dbf}.")
     resultsByState: dict[tuple, T] = {}
 
     if (app := getApp()) is None:
         raise RuntimeError("Need the ARMI application configured")
 
-    with ProcessPoolExecutor(max_workers=len(localStates), initializer=_workerInit, initargs=(app,)) as pool:
+    nLocalStates = len(localStates)
+    if nLocalStates == 0:
+        # Nothing to be done
+        return resultsByState
+
+    runLog.important(f"Processing {nLocalStates} states of {len(allStates)} from {dbf}.")
+
+    with ProcessPoolExecutor(max_workers=nLocalStates, initializer=_workerInit, initargs=(app,)) as pool:
         pending = {pool.submit(_workerMiddle, f, dbf, sp): sp for sp in localStates}
         for future in as_completed(pending):
             state = pending[future]

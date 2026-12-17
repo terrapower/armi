@@ -94,6 +94,15 @@ class MultiProcDBTests(TestCase):
             expectedStates = set(db.genTimeSteps())
         self.assertEqual(allStates, expectedStates)
 
+    def test_mpiCollectIncompleteStates(self):
+        """Test running with more workers than states to process.
+
+        This test should have a small number of statepoints. Let's pretend we have many more MPI workers.
+        """
+        with patch.object(context, "MPI_SIZE", 100), patch.object(context, "MPI_RANK", 99):
+            shouldBeEmpty = collectAcrossStates(self.DBF, getKeff)
+        self.assertFalse(shouldBeEmpty)
+
     @skipIf(context.MPI_SIZE <= 1, "Parallel test only")
     def test_mpiCollect(self):
         myResults = collectAcrossStates(self.DBF, getKeff)
