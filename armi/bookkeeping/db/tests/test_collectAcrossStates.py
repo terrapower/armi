@@ -14,8 +14,10 @@
 """Tests for the ability to process reactor states in parallel."""
 
 import pathlib
-from unittest import TestCase
+from unittest import TestCase, skipIf
+from unittest.mock import patch
 
+from armi import context
 from armi.bookkeeping.db import Database
 from armi.bookkeeping.db.utils import collectAcrossStates
 from armi.testing import loadTestReactor
@@ -59,10 +61,73 @@ class MultiProcDBTests(TestCase):
     def tearDownClass(cls):
         cls.__td.close()
 
+    @skipIf(context.MPI_SIZE > 1, "Running in MPI changes what states are returned.")
     def test_simple(self):
+        """Test a very simple distribution."""
         results = collectAcrossStates(self.DBF, getKeff)
         self.assertEqual(len(results), 2)
         self.assertIn((0, 0), results)
         self.assertIn((0, 1), results)
         self.assertEqual(results[0, 0], 1.01)
         self.assertEqual(results[0, 1], 0.99)
+
+    def test_mockedMPICollect(self):
+        """Ensure each worker collects a unique set of states.
+
+        Use mocking for lighter, faster testing in place of really running MPI.
+        """
+        with patch.object(context, "MPI_SIZE", 2):
+            # main worker
+            with patch.object(context, "MPI_RANK", 0):
+                fromWorker0 = collectAcrossStates(self.DBF, getKeff)
+            self.assertEqual(len(fromWorker0), 1)
+            # second worker
+            with patch.object(context, "MPI_RANK", 1):
+                fromWorker1 = collectAcrossStates(self.DBF, getKeff)
+            self.assertEqual(len(fromWorker1), 1)
+        # Non-overlapping states
+        intersection = fromWorker0.keys() & fromWorker1.keys()
+        self.assertFalse(intersection, msg="Expected different states for each worker")
+        # But we got them all
+        allStates = fromWorker0.keys() | fromWorker1.keys()
+        with Database(self.DBF) as db:
+            expectedStates = set(db.genTimeSteps())
+        self.assertEqual(allStates, expectedStates)
+
+    def test_mpiCollectIncompleteStates(self):
+        """Test running with more workers than states to process.
+
+        This test should have a small number of statepoints. Let's pretend we have many more MPI workers.
+        """
+        with patch.object(context, "MPI_SIZE", 100), patch.object(context, "MPI_RANK", 99):
+            shouldBeEmpty = collectAcrossStates(self.DBF, getKeff)
+        self.assertFalse(shouldBeEmpty)
+
+    @skipIf(context.MPI_SIZE <= 1, "Parallel test only")
+    def test_mpiCollect(self):
+        myResults = collectAcrossStates(self.DBF, getKeff)
+        statesByRank = {context.MPI_RANK: set(myResults)}
+        statesByRank = context.MPI_COMM.bcast(statesByRank)
+
+        self.assertSetEqual(set(statesByRank), set(range(context.MPI_SIZE)))
+
+        # Exit early for the non-root worker. The bcast has put all the information from all workers on the main worker.
+        if context.MPI_RANK > 0:
+            return
+
+        with Database(self.DBF) as db:
+            expectedStates = set(db.genTimeSteps())
+
+        notYetSeen = expectedStates.copy()
+        foundStates: set[tuple] = set()
+        for rank, states in statesByRank.items():
+            # we have not found these states in any other rank
+            self.assertFalse(foundStates.intersection(states), msg=f"{rank} {states} {foundStates}")
+            # We expected to find these states in the remaining pool
+            self.assertTrue(notYetSeen.intersection(states), msg=f"{rank} {states} {expectedStates}")
+            # Remove these from the pool of expected states
+            notYetSeen ^= states
+
+        # We have seen all the states
+        self.assertFalse(notYetSeen)
+        self.assertSetEqual(expectedStates, foundStates)

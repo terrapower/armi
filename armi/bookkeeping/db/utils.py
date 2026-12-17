@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_start_method
 from pathlib import Path
 
-from armi import apps, getApp, runLog
+from armi import apps, getApp, mpiActions, runLog
 from armi.bookkeeping.db import Database
 from armi.reactor.reactors import Reactor
 
@@ -102,6 +102,19 @@ def collectAcrossStates(
         Keys signal statepoints. Values are the application of ``f(r)`` to the reactor
         loaded at that statepoint
 
+    Notes
+    -----
+    Because ``f`` is pickled and sent to the worker processes, it cannot be a lambda nor
+    a local function (e.g., function defined inside another function). There will be errors.
+    The return type ``T`` must be similarly pickle-able and discoverable.
+
+    When running under MPI, no broadcasting nor collection across workers is performed. You
+    may want the main worker to have all the data. If so, consider calling ``context.MPI_COMM.Bcast`` after
+    this function exits.
+
+    You may want to perform further analysis and having each worker handle a subset of all states is preferred.
+    Then you won't need to take any further actions, because each worker will have a unique subset of the data.
+
     Examples
     --------
     Very simple, overly simple processing function. But you can write more complicated ones too!
@@ -120,16 +133,25 @@ def collectAcrossStates(
     """
     # Get the possible states to process
     with Database(dbf) as db:
-        states = set(db.genTimeSteps())
+        allStates = tuple(db.genTimeSteps())
 
-    runLog.important(f"Processing {len(states)} states from {dbf}.")
+    # Split up the states specific to this MPI worker
+    localStates = tuple(mpiActions.MpiAction.mpiIter(allStates))
+
     resultsByState: dict[tuple, T] = {}
 
     if (app := getApp()) is None:
         raise RuntimeError("Need the ARMI application configured")
 
-    with ProcessPoolExecutor(max_workers=len(states), initializer=_workerInit, initargs=(app,)) as pool:
-        pending = {pool.submit(_workerMiddle, f, dbf, sp): sp for sp in states}
+    nLocalStates = len(localStates)
+    if nLocalStates == 0:
+        # Nothing to be done
+        return resultsByState
+
+    runLog.important(f"Processing {nLocalStates} states of {len(allStates)} from {dbf}.")
+
+    with ProcessPoolExecutor(max_workers=nLocalStates, initializer=_workerInit, initargs=(app,)) as pool:
+        pending = {pool.submit(_workerMiddle, f, dbf, sp): sp for sp in localStates}
         for future in as_completed(pending):
             state = pending[future]
             try:
