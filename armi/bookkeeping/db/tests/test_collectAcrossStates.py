@@ -15,7 +15,9 @@
 
 import pathlib
 from unittest import TestCase
+from unittest.mock import patch
 
+from armi import context
 from armi.bookkeeping.db import Database
 from armi.bookkeeping.db.utils import collectAcrossStates
 from armi.testing import loadTestReactor
@@ -60,9 +62,30 @@ class MultiProcDBTests(TestCase):
         cls.__td.close()
 
     def test_simple(self):
+        """Test a very simple distribution."""
         results = collectAcrossStates(self.DBF, getKeff)
         self.assertEqual(len(results), 2)
         self.assertIn((0, 0), results)
         self.assertIn((0, 1), results)
         self.assertEqual(results[0, 0], 1.01)
         self.assertEqual(results[0, 1], 0.99)
+
+    def test_mpiCollect(self):
+        """Ensure each worker collects a unique set of states."""
+        with patch.object(context, "MPI_SIZE", 2):
+            # main worker
+            with patch.object(context, "MPI_RANK", 0):
+                fromWorker0 = collectAcrossStates(self.DBF, getKeff)
+            self.assertEqual(len(fromWorker0), 1)
+            # second worker
+            with patch.object(context, "MPI_RANK", 1):
+                fromWorker1 = collectAcrossStates(self.DBF, getKeff)
+            self.assertEqual(len(fromWorker1), 1)
+        # Non-overlapping states
+        intersection = fromWorker0.keys() & fromWorker1.keys()
+        self.assertFalse(intersection, msg="Expected different states for each worker")
+        # But we got them all
+        allStates = fromWorker0.keys() | fromWorker1.keys()
+        with Database(self.DBF) as db:
+            expectedStates = set(db.genTimeSteps())
+        self.assertEqual(allStates, expectedStates)
