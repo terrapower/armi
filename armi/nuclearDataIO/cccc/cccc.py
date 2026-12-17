@@ -684,10 +684,6 @@ class StreamWithDataContainer(Stream):
     Warning
     -------
     This is more of a stream Parser/Serializer than an actual stream.
-
-    Notes
-    -----
-    It should be possible to fully merge this with ``Stream``, which may make this a little less confusing.
     """
 
     def __init__(self, data: DataContainer, fileName: str, fileMode: str):
