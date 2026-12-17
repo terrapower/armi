@@ -11,12 +11,25 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Test CCCC."""
+"""Test of CCCC readers and writers."""
 
 import io
 import unittest
 
 from armi.nuclearDataIO import cccc
+
+
+class MockBinaryRecordReader(cccc.BinaryRecordReader):
+    """For testing purposes only; this class reverses an optimization in BinaryRecordReader by removing _readMatrix."""
+
+    def rwMatrix(self, contents, *shape):
+        return cccc.BinaryRecordReader.readMatrix(self, contents, *shape)
+
+    def rwDoubleMatrix(self, contents, *shape):
+        return cccc.BinaryRecordReader.rwDoubleMatrix(self, contents, *shape)
+
+    def rwIntMatrix(self, contents, *shape):
+        return cccc.BinaryRecordReader.rwIntMatrix(self, contents, *shape)
 
 
 class TestCcccIOStream(unittest.TestCase):
@@ -95,6 +108,24 @@ class TestCcccBinaryRecord(unittest.TestCase):
             with self.readerClass(self.streamCls(stream.getvalue())) as reader:
                 self.assertEqual(value, reader.rwInt(None))
                 self.assertEqual(4, reader.rwInt(None))
+
+
+class TestOptimizedBinaryRecord(TestCcccBinaryRecord):
+    """Testing that the optimized BinaryRecordReader matches the older, unoptimized version."""
+
+    def test_optimizedReaderMatchesSimple(self):
+        """Ensure the optimized BinaryRecordReader._readMatrix does not affect the output."""
+        value = "Howdy, partner!"
+        size = 8 * 8
+        for readerClass in [self.readerClass, MockBinaryRecordReader]:
+            stream = self.streamCls()
+            with self.writerClass(stream) as writer:
+                writer.rwString(value, size)
+
+            with readerClass(self.streamCls(stream.getvalue())) as reader:
+                self.assertEqual(writer.numBytes, reader.numBytes)
+                self.assertEqual(value, reader.rwString(None, size))
+            self.assertEqual(size, writer.numBytes)
 
 
 class TestCcccAsciiRecord(TestCcccBinaryRecord):

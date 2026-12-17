@@ -26,7 +26,7 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-from armi import materials, runLog, settings, tests
+from armi import materials, runLog, settings
 from armi.nucDirectory import nucDir
 from armi.nucDirectory.nuclideBases import NuclideBases
 from armi.nuclearDataIO import xsCollections
@@ -46,6 +46,7 @@ from armi.testing import (
     buildMixedPinAssembly,
     buildSimpleFuelHexBlock,
     getEmptyCartesianReactor,
+    getEmptyHexReactor,
     loadTestReactor,
     mockRunLogs,
 )
@@ -71,7 +72,7 @@ class TestDetailedNDensUpdate(unittest.TestCase):
         with io.StringIO(FULL_BP) as stream:
             bps = blueprints.Blueprints.load(stream)
             bps._prepConstruction(cs)
-            self.r = tests.getEmptyHexReactor()
+            self.r = getEmptyHexReactor()
             self.r.blueprints = bps
             a = buildEmptyHexAssembly(numBlocks=1, assemNum=0)
             a.add(buildSimpleFuelHexBlock())
@@ -1958,7 +1959,7 @@ class TestBlock(unittest.TestCase):
         block.setHeight(1)
         block.p.xsType = "A"
 
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         assembly = buildEmptyHexAssembly(1, 1, r=r)
         assembly.add(block)
         r.core.add(assembly)
@@ -2143,7 +2144,7 @@ class TestHexBlock(unittest.TestCase):
             )
         )
         self.hexBlock.add(components.DerivedShape("coolant", "Sodium", Tinput=273.0, Thot=273.0))
-        self.r = tests.getEmptyHexReactor()
+        self.r = getEmptyHexReactor()
         self.hexBlock.autoCreateSpatialGrids(self.r.core.spatialGrid)
         a = buildEmptyHexAssembly(1, 1)
         a.add(self.hexBlock)
@@ -2281,6 +2282,31 @@ class TestHexBlock(unittest.TestCase):
             locs,
             msg="Some clad locations were not found but returned by getPinLocations",
         )
+
+    def test_getPinLikeCounts(self):
+        """Basic tests of Block.getPinLikeCounts."""
+        # test some null cases
+        b = blocks.Block("testBlock")
+        counts = b.getPinLikeCounts()
+        self.assertEqual(len(counts), 0)
+
+        b = blocks.Block("testHexBlock")
+        counts = b.getPinLikeCounts()
+        self.assertEqual(len(counts), 0)
+
+        # a HexBlock with 169 fuel pins
+        counts = self.hexBlock.getPinLikeCounts()
+        self.assertEqual(len(counts), 2)
+        self.assertEqual(counts[Flags.WIRE].count, 169)
+        self.assertEqual(counts[Flags.CLAD].count, 169)
+
+        # a Block with one pin
+        b = blocks.Block("testBlock")
+        fuel = components.Circle("fuel", "UZr", Tinput=25, Thot=600, od=0.76, id=0.0, mult=1)
+        b.add(fuel)
+        counts = b.getPinLikeCounts()
+        self.assertEqual(len(counts), 1)
+        self.assertEqual(counts[Flags.FUEL].count, 1)
 
     def test_getPinCoordsAndLocsAgree(self):
         """Ensure consistency in ordering of pin locations and coordinates."""

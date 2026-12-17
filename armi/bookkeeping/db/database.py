@@ -234,7 +234,7 @@ class Database:
     # DB timenode matching. Please see genTimeSteps for details.
     timeNodeGroupPattern = re.compile(r"^c(\d\d)n(\d\d)([a-zA-Z]{0,9})$")
 
-    def __init__(self, fileName: os.PathLike, permission: str = "r"):
+    def __init__(self, fileName: os.PathLike | str, permission: str = "r"):
         """
         Create a new Database object.
 
@@ -656,9 +656,7 @@ class Database:
         if self.h5db is not None:
             del self.h5db[name]
 
-    def genTimeStepGroups(
-        self, timeSteps: Sequence[Tuple[int, int]] = None
-    ) -> Generator[h5py._hl.group.Group, None, None]:
+    def genTimeStepGroups(self, timeSteps: Sequence[Tuple[int, int]] = None) -> Generator[h5py.Group, None, None]:
         """Returns a generator of HDF5 Groups for all time nodes, or for the passed selection."""
         assert self.h5db is not None, "Must open the database before calling genTimeStepGroups"
         if timeSteps is None:
@@ -1657,8 +1655,8 @@ class Database:
 
 
 def packSpecialData(
-    arrayData: Union[np.ndarray, JaggedArray], paramName: str
-) -> Tuple[Optional[np.ndarray], Dict[str, Any]]:
+    arrayData: tuple[np.ndarray, JaggedArray], paramName: str
+) -> tuple[np.ndarray | None, dict[str, Any]]:
     """
     Reduce data that wouldn't otherwise play nicely with HDF5/numpy arrays to a format that will.
 
