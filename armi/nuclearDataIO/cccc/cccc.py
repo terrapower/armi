@@ -429,7 +429,7 @@ class BinaryRecordWriter(IORecord):
             packedNumBytes = self._getPackedNumBytes()
             self._stream.write(packedNumBytes)
         for i in range(0, len(self.data) + 1, io.DEFAULT_BUFFER_SIZE):
-            self._write_buffer_to_stream(i)
+            self._writeBufferToStream(i)
 
         if self._hasRecordBoundaries:
             self._stream.write(packedNumBytes)
@@ -438,7 +438,7 @@ class BinaryRecordWriter(IORecord):
     def _getPackedNumBytes(self):
         return struct.pack("i", self.numBytes)
 
-    def _write_buffer_to_stream(self, i):
+    def _writeBufferToStream(self, i):
         self._stream.write(b"".join(self.data[i : i + io.DEFAULT_BUFFER_SIZE]))
 
     def rwInt(self, val):
@@ -495,7 +495,7 @@ class AsciiRecordReader(BinaryRecordReader):
     def _getPackedNumBytes(self):
         return self.numBytes
 
-    def _write_buffer_to_stream(self, i):
+    def _writeBufferToStream(self, i):
         self._stream.write("".join(self.data[i : i + io.DEFAULT_BUFFER_SIZE]))
 
     def rwInt(self, val):
@@ -679,17 +679,11 @@ class StreamWithDataContainer(Stream):
     """
     A cccc.Stream that reads/writes to a specialized data container.
 
-    This is a relatively common pattern so some of the boilerplate
-    is handled here.
+    This is a relatively common pattern so some of the boilerplate is handled here.
 
     Warning
     -------
     This is more of a stream Parser/Serializer than an actual stream.
-
-    Notes
-    -----
-    It should be possible to fully merge this with ``Stream``, which may make
-    this a little less confusing.
     """
 
     def __init__(self, data: DataContainer, fileName: str, fileMode: str):

@@ -15,8 +15,10 @@
 
 import io
 import unittest
+from copy import deepcopy
 
 from armi.nuclearDataIO import cccc
+from armi.utils.directoryChangers import TemporaryDirectoryChanger
 
 
 class MockBinaryRecordReader(cccc.BinaryRecordReader):
@@ -33,6 +35,13 @@ class MockBinaryRecordReader(cccc.BinaryRecordReader):
 
 
 class TestCcccIOStream(unittest.TestCase):
+    def setUp(self):
+        self.td = TemporaryDirectoryChanger()
+        self.td.__enter__()
+
+    def tearDown(self):
+        self.td.__exit__(None, None, None)
+
     def test_initWithFileMode(self):
         self.assertIsInstance(cccc.Stream("some-file", "rb"), cccc.Stream)
         self.assertIsInstance(cccc.Stream("some-file", "wb"), cccc.Stream)
@@ -40,6 +49,14 @@ class TestCcccIOStream(unittest.TestCase):
         self.assertIsInstance(cccc.Stream("some-file", "w"), cccc.Stream)
         with self.assertRaises(KeyError):
             cccc.Stream("some-file", "bacon")
+
+    def test_deepcopy(self):
+        dc = cccc.DataContainer()
+        stream = cccc.StreamWithDataContainer(dc, "some-file", "w")
+        dc.val = "hi"
+
+        stream2 = deepcopy(stream)
+        self.assertEqual(stream2._data.val, "hi")
 
 
 class TestCcccBinaryRecord(unittest.TestCase):
@@ -138,3 +155,25 @@ class TestCcccAsciiRecord(TestCcccBinaryRecord):
 
     def setUp(self):
         self.streamCls = io.StringIO
+
+    def test_writeBufferToStream(self):
+        reader = self.readerClass(self.streamCls())
+        reader.data = [str(i) for i in range(io.DEFAULT_BUFFER_SIZE + 12)]
+        reader._writeBufferToStream(10)
+        # numBytes is only updated in various workflows
+        self.assertEqual(reader._getPackedNumBytes(), 0)
+
+        # but the method _getPackedNumBytes should still work
+        nBytes = 123
+        reader.numBytes = nBytes
+        self.assertEqual(reader._getPackedNumBytes(), nBytes)
+
+    def test_writeAndReadSimpleFloatRecord(self):
+        stream = self.streamCls()
+        value = -33.322222
+        with self.writerClass(stream) as writer:
+            writer.rwFloat(value)
+        with self.readerClass(self.streamCls(stream.getvalue())) as reader:
+            self.assertEqual(writer.numBytes, reader._getPackedNumBytes())
+            self.assertAlmostEqual(value, reader.rwFloat(None), 5)
+        self.assertEqual(4, writer.numBytes)
