@@ -200,7 +200,7 @@ class Statepoint:
                 return self.name
         raise IndexError(key)
 
-    def __iter__(self, /):
+    def __iter__(self):
         """Iterate over fields, as if packing into a list.
 
         This is mostly helpful if you received a tuple previously from :meth:`Database.genTimeSteps`
