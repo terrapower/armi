@@ -127,7 +127,7 @@ class VisFileEntryPoint(entryPoint.EntryPoint):
         nodes = self.args.nodes
         db = databaseFactory(self.args.h5db, "r")
         with db:
-            dbNodes = list(db.genTimeSteps())
+            dbNodes = [(s.cycle, s.node) for s in db.genTimeSteps()]
 
             if nodes is not None and any(node not in dbNodes for node in nodes):
                 raise RuntimeError(
