@@ -110,6 +110,10 @@ class Statepoint:
         Time node
     name
         Optional name of the statepoint, like ``"Error"``
+
+    See Also
+    --------
+    :meth:`Database.genTimeSteps`
     """
 
     cycle: int
