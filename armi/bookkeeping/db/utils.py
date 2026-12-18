@@ -15,13 +15,13 @@
 
 import typing
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from multiprocessing import get_start_method
+from concurrent.futures import as_completed
 from pathlib import Path
 
-from armi import apps, getApp, runLog
+from armi import runLog
 from armi.bookkeeping.db import Database
 from armi.reactor.reactors import Reactor
+from armi.utils.logAwareProcessPool import LogAwareProcessPoolExecutor
 
 # NOTE After we drop support for python < 3.12, we can use generics in the function def
 #      like collectAcrossStates[T] but for now we need this TypeVar
@@ -38,39 +38,6 @@ def _workerMiddle(
         # applications than the one processing the state. See Database.loadReadOnly
         r = db.load(statepoint[0], statepoint[1], statePointName=statePointName, allowMissing=True)
     return f(r)
-
-
-def _workerInit(app: apps.App, /):
-    """Initialize a worker process.
-
-    Arguments passed here are pickled from the main worker, sent to the child process, and
-    then unpickled.
-
-    Parameters
-    ----------
-    app
-        Current global ARMI application from the main process.
-
-    Notes
-    -----
-    We cannot call ``armi.configure(app, permissive=True)`` because the child process does not
-    have the app, so it will still try to configure all the plugins and this has caused problems.
-    Instead, we send the pickled app directly to the global on the child process.
-
-    We need to initialize some parameters similar to what :func:`armi.configure` performs,
-    but we cannot call :meth:`armi.apps.App.registerPluginFlags` because the pickled ``app``
-    that we have already contains the attributes set in the flag registration.
-    """
-    import armi
-
-    armi._app = app
-
-    if get_start_method() != "fork":
-        # fresh python interpreter => apply some globals from the app's plugin manager
-        from armi import parameters
-
-        parameters.collectPluginParameters(app.pluginManager)
-        parameters.applyAllParameters()
 
 
 def collectAcrossStates(
@@ -102,6 +69,13 @@ def collectAcrossStates(
         Keys signal statepoints. Values are the application of ``f(r)`` to the reactor
         loaded at that statepoint
 
+    Notes
+    -----
+    It may appear that logs are hanging once the work starts. This is because logs are captured
+    on each worker process and emitted only when the worker completes its task. This way, logs are
+    emitted sequentially by worker and not interwoven with logs from other workers at different points
+    in their execution.
+
     Examples
     --------
     Very simple, overly simple processing function. But you can write more complicated ones too!
@@ -125,17 +99,17 @@ def collectAcrossStates(
     runLog.important(f"Processing {len(states)} states from {dbf}.")
     resultsByState: dict[tuple, T] = {}
 
-    if (app := getApp()) is None:
-        raise RuntimeError("Need the ARMI application configured")
-
-    with ProcessPoolExecutor(max_workers=len(states), initializer=_workerInit, initargs=(app,)) as pool:
+    with LogAwareProcessPoolExecutor(max_workers=len(states)) as pool:
         pending = {pool.submit(_workerMiddle, f, dbf, sp): sp for sp in states}
         for future in as_completed(pending):
             state = pending[future]
             try:
-                result = future.result()
+                # result and logs
+                bundle = future.result()
             except Exception as ee:
                 raise RuntimeError(state) from ee
+            # emit the logs
+            result = pool.unwrap(bundle)
             resultsByState[state] = result
     runLog.extra(f"Done processing {dbf}")
     return resultsByState
