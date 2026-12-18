@@ -56,6 +56,7 @@ class Reactor(composites.Composite):
         self.core = None
         self.excore = ExcoreCollection()
         self.blueprints = blueprints
+        self._childType = [Core, ExcoreStructure]
 
     def __getstate__(self):
         """Applies a settings and parent to the reactor and components."""
@@ -84,13 +85,20 @@ class Reactor(composites.Composite):
 
         return nuclideBases.nuclideBases
 
-    def add(self, container):
+    def add(self, container: Core | ExcoreStructure):
+        """Add a core or excore strucutre to the reactor. Note that a reactor
+        can only have one core.
+
+        Parameters
+        ----------
+        container : Core or ExcoreStructure
+        """
         composites.Composite.add(self, container)
         cores = [c for c in self.getChildren(deep=True) if isinstance(c, Core)]
         if cores:
             if len(cores) != 1:
                 raise ValueError(
-                    f"Only 1 core may be specified at this time. Please adjust input. {len(cores)} cores found."
+                    f"Only one core may be specified at this time. Please adjust input. {len(cores)} cores found."
                 )
             self.core = cores[0]
 
@@ -99,6 +107,20 @@ class Reactor(composites.Composite):
             if nomen == "spentfuelpool":
                 nomen = "sfp"
             self.excore[nomen] = container
+
+    def remove(self, container):
+        """Remove a core or excore strucutre to the reactor.
+
+        Parameters
+        ----------
+        container : Core or ExcoreStructure
+        """
+        composites.Composite.remove(self, container)
+        if isinstance(container, ExcoreStructure):
+            nomen = container.name.replace(" ", "").lower()
+            if nomen == "spentfuelpool":
+                nomen = "sfp"
+            del self.excore[nomen]
 
     def incrementAssemNum(self):
         """
