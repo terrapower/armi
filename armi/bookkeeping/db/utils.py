@@ -74,6 +74,8 @@ def _workerInit(app: apps.App, /):
 def collectAcrossStates(
     dbf: str | Path,
     f: Callable[[Reactor], T],
+    *,
+    stateFilter: Callable[[Statepoint], bool] | None = None,
 ) -> dict[Statepoint, T]:
     """Apply a processing function to statepoints in a database in parallel.
 
@@ -93,6 +95,10 @@ def collectAcrossStates(
         Path to the database you wish to process
     f
         Function to be applied to a reactor loaded at each statepoint
+    stateFilter
+        Function that determines if a given state in the database should be processed or not.
+        Return ``True`` if the state should be processed, ``False`` otherwise. If not given,
+        process all states in the database.
 
     Returns
     -------
@@ -118,7 +124,8 @@ def collectAcrossStates(
     """
     # Get the possible states to process
     with Database(dbf) as db:
-        states = set(db.genTimeSteps())
+        filtered = filter(stateFilter or (lambda _sp: True), db.genTimeSteps())
+        states = set(filtered)
 
     runLog.important(f"Processing {len(states)} states from {dbf}.")
     resultsByState: dict[Statepoint, T] = {}

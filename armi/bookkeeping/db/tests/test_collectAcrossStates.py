@@ -69,3 +69,9 @@ class MultiProcDBTests(TestCase):
         self.assertIn(c0n1, results)
         self.assertEqual(results[c0n0], 1.01)
         self.assertEqual(results[c0n1], 0.99)
+
+    def test_filter(self):
+        """Test we can filter out states given a function."""
+        justBOC = collectAcrossStates(self.DBF, getKeff, stateFilter=lambda sp: sp.node == 0)
+        self.assertEqual(len(justBOC), 1)
+        self.assertIn(Statepoint(0, 0), justBOC)
