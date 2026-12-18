@@ -17,6 +17,7 @@ import pathlib
 from unittest import TestCase
 
 from armi.bookkeeping.db import Database
+from armi.bookkeeping.db.database import Statepoint
 from armi.bookkeeping.db.utils import collectAcrossStates
 from armi.testing import loadTestReactor
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
@@ -62,7 +63,9 @@ class MultiProcDBTests(TestCase):
     def test_simple(self):
         results = collectAcrossStates(self.DBF, getKeff)
         self.assertEqual(len(results), 2)
-        self.assertIn((0, 0), results)
-        self.assertIn((0, 1), results)
-        self.assertEqual(results[0, 0], 1.01)
-        self.assertEqual(results[0, 1], 0.99)
+        c0n0 = Statepoint(0, 0)
+        c0n1 = Statepoint(0, 1)
+        self.assertIn(c0n0, results)
+        self.assertIn(c0n1, results)
+        self.assertEqual(results[c0n0], 1.01)
+        self.assertEqual(results[c0n1], 0.99)
