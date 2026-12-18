@@ -21,6 +21,7 @@ from pathlib import Path
 
 from armi import apps, getApp, runLog
 from armi.bookkeeping.db import Database
+from armi.bookkeeping.db.database import Statepoint
 from armi.reactor.reactors import Reactor
 
 # NOTE After we drop support for python < 3.12, we can use generics in the function def
@@ -28,15 +29,12 @@ from armi.reactor.reactors import Reactor
 T = typing.TypeVar("T")
 
 
-def _workerMiddle(
-    f: Callable[[Reactor], T], dbf: str | Path, statepoint: tuple[int, int] | tuple[int, int, str | None]
-) -> T:
+def _workerMiddle(f: Callable[[Reactor], T], dbf: str | Path, statepoint: Statepoint) -> T:
     """Function that loads the db and processing the user-requested state point."""
-    statePointName = statepoint[2] if len(statepoint) == 3 else None
     with Database(dbf, "r") as db:
         # Use allowMissing=True to support opening databases created with different
         # applications than the one processing the state. See Database.loadReadOnly
-        r = db.load(statepoint[0], statepoint[1], statePointName=statePointName, allowMissing=True)
+        r = db.load(statepoint.cycle, statepoint.node, statePointName=statepoint.name, allowMissing=True)
     return f(r)
 
 
@@ -76,7 +74,9 @@ def _workerInit(app: apps.App, /):
 def collectAcrossStates(
     dbf: str | Path,
     f: Callable[[Reactor], T],
-) -> dict[tuple, T]:
+    *,
+    stateFilter: Callable[[Statepoint], bool] | None = None,
+) -> dict[Statepoint, T]:
     """Apply a processing function to statepoints in a database in parallel.
 
     This is intended to be a post-processing utility. Given you have some database
@@ -95,6 +95,10 @@ def collectAcrossStates(
         Path to the database you wish to process
     f
         Function to be applied to a reactor loaded at each statepoint
+    stateFilter
+        Function that determines if a given state in the database should be processed or not.
+        Return ``True`` if the state should be processed, ``False`` otherwise. If not given,
+        process all states in the database.
 
     Returns
     -------
@@ -114,16 +118,17 @@ def collectAcrossStates(
     >>> results = {}
     >>> with Database(myDB) as db:
     ...     for state in db.genTimeSteps():
-    ...         r = db.load(state[0], state[1])
+    ...         r = db.load(state.cycle, state.node)
     ...         thisResult = getKeff(r)
     ...         results[state] = thisResult
     """
     # Get the possible states to process
     with Database(dbf) as db:
-        states = set(db.genTimeSteps())
+        filtered = filter(stateFilter or (lambda _sp: True), db.genTimeSteps())
+        states = set(filtered)
 
     runLog.important(f"Processing {len(states)} states from {dbf}.")
-    resultsByState: dict[tuple, T] = {}
+    resultsByState: dict[Statepoint, T] = {}
 
     if (app := getApp()) is None:
         raise RuntimeError("Need the ARMI application configured")

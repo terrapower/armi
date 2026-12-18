@@ -31,6 +31,7 @@ Refer to :py:mod:`armi.bookkeeping.db` for information about versioning.
 
 import collections
 import copy
+import dataclasses
 import gc
 import io
 import itertools
@@ -97,6 +98,121 @@ def getH5GroupName(cycle: int, timeNode: int, statePointName: str = None) -> str
     return "c{:0>2}n{:0>2}{}".format(cycle, timeNode, statePointName or "")
 
 
+@dataclasses.dataclass(eq=True, frozen=True, slots=True, order=True)
+class Statepoint:
+    """Representation of a statepoint from an ARMI database.
+
+    Attributes
+    ----------
+    cycle
+        Cycle number
+    node
+        Time node
+    name
+        Optional name of the statepoint, like ``"Error"``
+
+    See Also
+    --------
+    :meth:`Database.genTimeSteps`
+    """
+
+    cycle: int
+    node: int
+    name: str | None = dataclasses.field(default=None, kw_only=True)
+
+    @classmethod
+    def fromDatabaseTuple(cls, entry: tuple[int, int] | tuple[int, int, str | None], /):
+        """Alternative constructor.
+
+        Parameters
+        ----------
+        entry
+            Either tuple of ``(cycle, node)`` integers, or ``(cycle, node, name)``. These
+            all map to :attr:`cycle`, :attr:`node`, and `:attr:`name`
+
+        Returns
+        -------
+        Statepoint
+
+        Notes
+        -----
+        An empty ``name`` will be converted to ``None`` when assigned to :attr:`name`.
+
+        Examples
+        --------
+        >>> sp = StatePoint.fromDatabaseTuple((0, 0))
+        >>> sp.cycle
+        0
+        >>> sp.node
+        0
+        >>> sp.name is None
+        True
+
+        >>> named = Statepoint.fromDatabaseTuple((3, 1, "Error"))
+        >>> named.name
+        "Error"
+        """
+        cycle = entry[0]
+        node = entry[1]
+        if len(entry) == 2:
+            name = None
+        else:
+            name = entry[2] or None
+        return cls(cycle, node, name=name)
+
+    def __len__(self, /) -> int:
+        """Number of non-None fields.
+
+        This is here to help with people who were checking for state with::
+
+            for key in db.genTimeSteps():
+                c = key[0]
+                n = key[1]
+                name = key[2] if len(key) == 3 else None
+
+        But now, much like with :meth:`__getitem__`, attribute access is preferred.
+
+        """
+        return 2 if self.name is None else 3
+
+    def __getitem__(self, key: int, /):
+        """Access via integer positions.
+
+        This exists to facilitate item access like::
+
+            for key in db.genTimeSteps():
+                c = key[0]
+                n = key[1]
+
+        Consider using the attribute names directly::
+
+            for key in db.genTimeSteps():
+                c = key.cycle
+                n = key.node
+
+        """
+        if key == 0:
+            return self.cycle
+        if key == 1:
+            return self.node
+        if key == 2:
+            if self.name is not None:
+                return self.name
+        raise IndexError(key)
+
+    def __iter__(self):
+        """Iterate over fields, as if packing into a list.
+
+        This is mostly helpful if you received a tuple previously from :meth:`Database.genTimeSteps`
+        and then converted it to a list or other iterable. Or were unpacking the tuple with something
+        like ``for (c, n) in db.genTimeSteps(): ...``.
+        """
+        values = (self.cycle, self.node)
+        if self.name is not None:
+            values += (self.name,)
+        return iter(values)
+
+
 class Database:
     """
     ARMI Database, handling serialization and loading of Reactor states.
@@ -122,7 +238,7 @@ class Database:
     # DB timenode matching. Please see genTimeSteps for details.
     timeNodeGroupPattern = re.compile(r"^c(\d\d)n(\d\d)([a-zA-Z]{0,9})$")
 
-    def __init__(self, fileName: os.PathLike, permission: str = "r"):
+    def __init__(self, fileName: os.PathLike | str, permission: str = "r"):
         """
         Create a new Database object.
 
@@ -512,9 +628,7 @@ class Database:
 
         # iterate over the top level H5Groups and copy
         for time, h5ts in zip(inputDB.genTimeSteps(), inputDB.genTimeStepGroups()):
-            cyc = time[0]
-            tn = time[1]
-            if cyc == startCycle and tn == startNode:
+            if time.cycle == startCycle and time.node == startNode:
                 # all data up to current state are merged
                 return
             self.h5db.copy(h5ts, h5ts.name)
@@ -546,9 +660,7 @@ class Database:
         if self.h5db is not None:
             del self.h5db[name]
 
-    def genTimeStepGroups(
-        self, timeSteps: Sequence[Tuple[int, int]] = None
-    ) -> Generator[h5py._hl.group.Group, None, None]:
+    def genTimeStepGroups(self, timeSteps: Sequence[Tuple[int, int]] = None) -> Generator[h5py.Group, None, None]:
         """Returns a generator of HDF5 Groups for all time nodes, or for the passed selection."""
         assert self.h5db is not None, "Must open the database before calling genTimeStepGroups"
         if timeSteps is None:
@@ -573,12 +685,16 @@ class Database:
         This method relies on a class variable timeNodeGroupPattern, which is a Python regex pattern that matches the
         the Python database time nodes. This method must support all possible Database time nodes.
 
+        Yields
+        ------
+        Statepoint
+
         Examples
         --------
-        c00n00 -> (0, 0)
-        c01n04 -> (1, 4)
-        c01n02EOL -> (1, 2, "EOL")
-        c12n99error -> (12, 99, "error")
+        c00n00 -> Statepoint(0, 0, name=None)
+        c01n04 -> Statepoint(1, 4, name=None)
+        c01n02EOL -> Statepoint(1, 2, name="EOL")
+        c12n99error -> Statepoint(12, 99, name="error")
         """
         assert self.h5db is not None, "Must open the database before calling genTimeSteps"
         for groupName in sorted(self.h5db.keys()):
@@ -588,11 +704,7 @@ class Database:
                 cycle = int(groups[0])
                 node = int(groups[1])
                 statePoint = groups[2]
-                if len(statePoint):
-                    # handle timenodes with statepoint names like c01n02EOL and c07n01error
-                    yield (cycle, node, statePoint)
-                else:
-                    yield (cycle, node)
+                yield Statepoint.fromDatabaseTuple((cycle, node, statePoint))
 
     def genAuxiliaryData(self, ts: Tuple[int, int]) -> Generator[str, None, None]:
         """Returns a generator of names of auxiliary data on the requested time point."""
@@ -1547,8 +1659,8 @@ class Database:
 
 
 def packSpecialData(
-    arrayData: [np.ndarray, JaggedArray], paramName: str
-) -> Tuple[Optional[np.ndarray], Dict[str, Any]]:
+    arrayData: tuple[np.ndarray, JaggedArray], paramName: str
+) -> tuple[np.ndarray | None, dict[str, Any]]:
     """
     Reduce data that wouldn't otherwise play nicely with HDF5/numpy arrays to a format that will.
 
