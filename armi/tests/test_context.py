@@ -17,17 +17,18 @@
 import unittest
 
 from armi import context
+from armi.testing import serialTest
 
 
 class TestContextSerial(unittest.TestCase):
     """Serial tests for the Context module."""
 
-    @unittest.skipIf(context.MPI_SIZE > 1, "Serial test only")
+    @serialTest
     def test_rank(self):
         self.assertEqual(context.MPI_RANK, 0)
         self.assertEqual(context.MPI_SIZE, 1)
 
-    @unittest.skipIf(context.MPI_SIZE > 1, "Serial test only")
+    @serialTest
     def test_nonNoneData(self):
         self.assertGreater(len(context.APP_DATA), 0)
         self.assertGreater(len(context.DOC), 0)

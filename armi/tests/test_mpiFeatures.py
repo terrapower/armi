@@ -27,7 +27,6 @@ or:
 """
 
 import os
-import shutil
 import unittest
 from unittest.mock import patch
 
@@ -38,16 +37,9 @@ from armi.operators import OperatorMPI
 from armi.physics.neutronics.const import CONF_CROSS_SECTION
 from armi.reactor import blueprints, reactors
 from armi.reactor.parameters import parameterDefinitions
-from armi.testing import ARMI_RUN_PATH, TESTING_ROOT, loadTestReactor, mockRunLogs
+from armi.testing import ARMI_RUN_PATH, TESTING_ROOT, loadTestReactor, mockRunLogs, parallelTest
 from armi.utils import pathTools
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
-
-# determine if this is a parallel run, and MPI is installed
-MPI_EXE = None
-if shutil.which("mpiexec.exe") is not None:
-    MPI_EXE = "mpiexec.exe"
-elif shutil.which("mpiexec") is not None:
-    MPI_EXE = "mpiexec"
 
 MPI_COMM = context.MPI_COMM
 
@@ -106,7 +98,7 @@ class TestMpiOperator(unittest.TestCase):
         self.o.r = self.r
 
     @patch("armi.operators.Operator.operate")
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_basicOperatorMPI(self, mockOpMpi):
         """Test we can drive a parallel operator.
 
@@ -118,7 +110,7 @@ class TestMpiOperator(unittest.TestCase):
             self.o.operate()
             self.assertIn("waiting", str(mock.getStdout()).lower())
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_primaryException(self):
         """Test a custom interface that only fails on the main process.
 
@@ -135,7 +127,7 @@ class TestMpiOperator(unittest.TestCase):
         else:
             self.o.operate()
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_primaryCritical(self):
         self.o.removeAllInterfaces()
         failer = FailingInterface2(self.o.r, self.o.cs)
@@ -146,7 +138,7 @@ class TestMpiOperator(unittest.TestCase):
         else:
             self.o.operate()
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_finalizeInteract(self):
         """Test to make sure workers are reset after interface interactions."""
         # Add a random number of interfaces
@@ -207,7 +199,7 @@ class TestMpiDistributeState(unittest.TestCase):
         self.action.o = self.o
         self.action.r = self.o.r
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_distributeSettings(self):
         """Under normal circumstances, we would not test "private" methods;
         however, distributeState is quite complicated.
@@ -231,7 +223,7 @@ class TestMpiDistributeState(unittest.TestCase):
             for key in original.keys():
                 self.assertEqual(original[key], current[key])
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_distributeReactor(self):
         """Under normal circumstances, we would not test "private" methods;
         however, distributeState is quite complicated.
@@ -244,7 +236,7 @@ class TestMpiDistributeState(unittest.TestCase):
             self.assertNotEqual(original_reactor, self.action.r)
         self.assertIsNone(self.action.r.core.lib)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_distributeInterfaces(self):
         """Under normal circumstances, we would not test "private" methods;
         however, distributeState is quite complicated.
@@ -256,7 +248,7 @@ class TestMpiDistributeState(unittest.TestCase):
         else:
             self.assertEqual(original_interfaces, self.o.interfaces)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_distributeState(self):
         original_reactor = self.o.r
         original_lib = self.o.r.core.lib
@@ -280,7 +272,7 @@ class TestMpiDistributeState(unittest.TestCase):
         for pDef in parameterDefinitions.ALL_DEFINITIONS:
             self.assertFalse(pDef.assigned & parameterDefinitions.SINCE_LAST_DISTRIBUTE_STATE)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_compileResults(self):
         action1 = BcastAction1()
         context.MPI_COMM.bcast(action1)
@@ -293,7 +285,7 @@ class TestMpiDistributeState(unittest.TestCase):
 
 
 class TestMpiPathTools(unittest.TestCase):
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_cleanPathMpi(self):
         """Simple tests of cleanPath(), in the MPI scenario."""
         with TemporaryDirectoryChanger():
@@ -345,11 +337,11 @@ class TestMpiPathTools(unittest.TestCase):
 class TestContextMpi(unittest.TestCase):
     """Parallel tests for the Context module."""
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_rank(self):
         self.assertGreater(context.MPI_RANK, -1)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_nonNoneData(self):
         self.assertGreater(len(context.APP_DATA), 0)
         self.assertGreater(len(context.DOC), 0)

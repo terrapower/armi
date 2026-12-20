@@ -223,6 +223,9 @@ docstring-code-line-length = 120
 python_files = "test_*.py"
 python_functions = "nothing matches this pattern"
 addopts = "--durations=30 --tb=native"
+markers = [
+    "mpi: tests that only run in parallel, under MPI (see armi.testing.parallelTest)",
+]
 filterwarnings = [
     "ignore: the matrix subclass is not the recommended way:PendingDeprecationWarning",
 ]

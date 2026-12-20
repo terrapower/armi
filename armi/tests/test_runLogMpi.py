@@ -22,10 +22,11 @@ from logging import handlers
 from unittest.mock import patch
 
 from armi import context, runLog
+from armi.testing import parallelTest
 
 
 class TestRunLoggerMPI(unittest.TestCase):
-    @unittest.skipIf(context.MPI_SIZE <= 1, "Parallel test only")
+    @parallelTest
     def test_handlerType(self):
         if context.MPI_RANK == 0:
             self.rl = runLog.RunLogger("ARMI|things_and_stuff|0")
@@ -42,7 +43,7 @@ class TestRunLoggerMPI(unittest.TestCase):
 
 
 class TestRunLogMpiLogConcat(unittest.TestCase):
-    @unittest.skipIf(context.MPI_SIZE <= 1, "Parallel test only")
+    @parallelTest
     def test_mpiLogConcat(self):
         """Checks that the concatenation of MPI log files performs as expected.
 

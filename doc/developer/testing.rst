@@ -95,6 +95,37 @@ Note that sometimes it is necessary to give the temporary directory change objec
             # test something
 
 
+Serial and Parallel (MPI) Tests
+===============================
+
+Use Case: A test should only run in parallel under MPI, or only in serial.
+
+ARMI provides two decorators for this, which can be applied to a test method or to a whole test class:
+
+.. code-block:: python
+
+    from armi.testing import parallelTest, serialTest
+
+    class TestMyFeature(unittest.TestCase):
+        @parallelTest
+        def test_mpiBehavior(self):
+            # only runs on more than one MPI process, and when mpiexec is installed
+            ...
+
+        @serialTest
+        def test_serialBehavior(self):
+            # skipped when running on more than one MPI process
+            ...
+
+Tests decorated with ``parallelTest`` are also given the ``mpi`` pytest marker, so they can be selected or excluded
+from the command line:
+
+.. code-block:: bash
+
+    mpiexec -n 2 pytest -m mpi armi/tests/test_mpiFeatures.py
+    pytest -m "not mpi" armi
+
+
 Load a Test Reactor
 ===================
 

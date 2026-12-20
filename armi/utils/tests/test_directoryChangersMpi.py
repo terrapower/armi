@@ -31,15 +31,9 @@ from contextlib import contextmanager
 from unittest import mock
 
 from armi import context, mpiActions
+from armi.testing import parallelTest
 from armi.utils import directoryChangers
 from armi.utils.directoryChangersMpi import MpiDirectoryChanger
-
-# determine if this is a parallel run, and MPI is installed
-MPI_EXE = None
-if shutil.which("mpiexec.exe") is not None:
-    MPI_EXE = "mpiexec.exe"
-elif shutil.which("mpiexec") is not None:
-    MPI_EXE = "mpiexec"
 
 
 class RevealYourDirectory(mpiActions.MpiAction):
@@ -61,7 +55,7 @@ class TestMPI(unittest.TestCase):
         if context.MPI_RANK == 0:
             shutil.rmtree(self.targetDir)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_MpiDirectoryChanger(self):
         # make sure all workers start outside the targetDir
         self.assertNotIn(self.targetDir, os.getcwd())

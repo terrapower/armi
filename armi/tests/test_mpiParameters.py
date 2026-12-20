@@ -13,18 +13,11 @@
 # limitations under the License.
 """Tests of the MPI portion of the Parameters class."""
 
-import shutil
 import unittest
 
 from armi import context
 from armi.reactor import composites, parameters
-
-# determine if this is a parallel run, and MPI is installed
-MPI_EXE = None
-if shutil.which("mpiexec.exe") is not None:
-    MPI_EXE = "mpiexec.exe"
-elif shutil.which("mpiexec") is not None:
-    MPI_EXE = "mpiexec"
+from armi.testing import parallelTest
 
 
 class MockSyncPC(parameters.ParameterCollection):
@@ -57,7 +50,7 @@ class TestSynchronization(unittest.TestCase):
 
         self.comps = [self.r.core] + self.r.core.getChildren(deep=True)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_noConflicts(self):
         """Make sure sync works across processes.
 
@@ -79,7 +72,7 @@ class TestSynchronization(unittest.TestCase):
         for ci, comp in enumerate(self.comps):
             self.assertEqual((ci % context.MPI_SIZE + 1) * 30.0, comp.p.param1)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_withConflicts(self):
         """Test conflicts arise correctly if we force a conflict.
 
@@ -91,7 +84,7 @@ class TestSynchronization(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.r.syncMpiState()
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_withConflictsButSameValue(self):
         """Test that conflicts are ignored if the values are the same.
 
@@ -103,7 +96,7 @@ class TestSynchronization(unittest.TestCase):
         self.r.syncMpiState()
         self.assertEqual((context.MPI_SIZE + 1) * 99.0, self.r.core.p.param1)
 
-    @unittest.skipIf(context.MPI_SIZE <= 1 or MPI_EXE is None, "Parallel test only")
+    @parallelTest
     def test_conflictsMaintainWithStateRetainer(self):
         """Test that the state retainer fails correctly when it should."""
         with self.r.retainState(parameters.inCategory("cat2")):

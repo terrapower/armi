@@ -25,13 +25,14 @@ This will not be a catch-all for random unit test functions. Be very sparing her
 import itertools
 import os
 import pickle
+import shutil
 import unittest
 from functools import wraps
 from typing import Optional
 
 import yamlize
 
-from armi import getPluginManagerOrFail, interfaces, materials, operators, plugins, runLog, settings
+from armi import context, getPluginManagerOrFail, interfaces, materials, operators, plugins, runLog, settings
 from armi.materials import uZr
 from armi.reactor import assemblies, blocks, geometry, grids, reactors
 from armi.reactor.components import Hexagon, Rectangle
@@ -308,6 +309,70 @@ def tmpDir(func):
             return func(*args, **kwargs)
 
     return wrapper
+
+
+def _getMpiExecutable() -> Optional[str]:
+    """Return the name of the MPI launcher found on the PATH, or None if MPI is not installed."""
+    for exe in ("mpiexec.exe", "mpiexec"):
+        if shutil.which(exe) is not None:
+            return exe
+
+    return None
+
+
+def _addMpiMarker(testItem):
+    """Tag a test with the ``mpi`` pytest marker, so it can be selected with ``pytest -m mpi`` or ``-m "not mpi"``.
+
+    pytest is only a test dependency of ARMI, so if it is not installed the test is returned unchanged.
+    """
+    try:
+        import pytest
+    except ImportError:
+        return testItem
+
+    return pytest.mark.mpi(testItem)
+
+
+def parallelTest(testItem):
+    """A decorator for a test method or test class that should only run in parallel, under MPI.
+
+    The test is skipped unless ARMI is running on more than one MPI process and an MPI launcher (``mpiexec``) is
+    installed. The test is also given the ``mpi`` pytest marker, so parallel tests can be selected or excluded from the
+    command line::
+
+        $ mpiexec -n 2 pytest -m mpi armi/tests/test_mpiFeatures.py
+        $ pytest -m "not mpi" armi
+
+    Examples
+    --------
+    ::
+
+        from armi.testing import parallelTest
+
+
+        class TestMyFeature(unittest.TestCase):
+            @parallelTest
+            def test_mpiBehavior(self): ...
+    """
+    skipInSerial = unittest.skipIf(context.MPI_SIZE <= 1 or _getMpiExecutable() is None, "Parallel test only")
+    return _addMpiMarker(skipInSerial(testItem))
+
+
+def serialTest(testItem):
+    """A decorator for a test method or test class that should only run in serial, not on multiple MPI processes.
+
+    Examples
+    --------
+    ::
+
+        from armi.testing import serialTest
+
+
+        class TestMyFeature(unittest.TestCase):
+            @serialTest
+            def test_serialBehavior(self): ...
+    """
+    return unittest.skipIf(context.MPI_SIZE > 1, "Serial test only")(testItem)
 
 
 class ArmiTestHelper(unittest.TestCase):
