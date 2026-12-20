@@ -662,7 +662,7 @@ class Component(ArmiObject, metaclass=ComponentType):
         if np.array_equal(byteNucs, self.p.nuclides):
             return np.array(self.p.numberDensities)
 
-        if len(self.p.nuclides):
+        if len(self.p.nuclides) and len(nucNames):
             from time import time
 
             start = time()
