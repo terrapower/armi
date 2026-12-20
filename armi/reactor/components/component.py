@@ -662,6 +662,19 @@ class Component(ArmiObject, metaclass=ComponentType):
         if np.array_equal(byteNucs, self.p.nuclides):
             return np.array(self.p.numberDensities)
 
+        if len(self.p.nuclides):
+            from time import time
+
+            start = time()
+            _x = self._getNumberDensitiesArray(byteNucs)
+            arrayTime = time() - start
+            start = time()
+            nDensDict = dict(zip(self.p.nuclides, self.p.numberDensities))
+            _x = np.array([nDensDict.get(nuc, 0.0) for nuc in byteNucs])
+            dictTime = time() - start
+
+            assert False, f"{len(byteNucs)},{len(self.p.nuclides)},{arrayTime},{dictTime}"
+
         if len(byteNucs) < len(self.p.nuclides) / 10:
             return self._getNumberDensitiesArray(byteNucs)
 
