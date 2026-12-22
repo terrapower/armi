@@ -87,7 +87,7 @@ docs = [
 #                                                                                    #
 # Officially, we build our docs with Python 3.13.                                    #
 ######################################################################################
-    "docutils==0.22.4", # Needed by sphinx-rtd-theme
+    "docutils==0.23.1", # Needed by sphinx-rtd-theme
     "ipykernel>=6.0.0", # iPython kernel to run Jupyter notebooks
     "Jinja2==3.1.6", # Used in numpydoc and nbconvert
     "nbsphinx-link==1.4.1", # Adds Jupyter NBs to Sphinx source root
