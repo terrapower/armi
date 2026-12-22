@@ -97,7 +97,7 @@ docs = [
     "setuptools",  # needed for conf.py tooling
     "sphinx-gallery==0.22.1", # Builds an HTML version of a Python script and puts it into a gallery
     "sphinx-needs==9.3.0", # Requirements traceability matrices for QA
-    "sphinx-rtd-theme==3.1.0", # Read-The-Docs theme for Sphinx
+    "sphinx-rtd-theme==3.1.1", # Read-The-Docs theme for Sphinx
     "sphinx-test-reports==4.0.0", # sphinx-needs test reports in the STR
     "Sphinx==9.2.0", # central library used to build our docs
     "sphinxcontrib-apidoc==0.6.0", # More easily document our API
