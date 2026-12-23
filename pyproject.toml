@@ -87,7 +87,7 @@ docs = [
 #                                                                                    #
 # Officially, we build our docs with Python 3.13.                                    #
 ######################################################################################
-    "docutils==0.22.4", # Needed by sphinx-rtd-theme
+    "docutils==0.23.1", # Needed by sphinx-rtd-theme
     "ipykernel>=6.0.0", # iPython kernel to run Jupyter notebooks
     "Jinja2==3.1.6", # Used in numpydoc and nbconvert
     "nbsphinx-link==1.4.1", # Adds Jupyter NBs to Sphinx source root
@@ -97,7 +97,7 @@ docs = [
     "setuptools",  # needed for conf.py tooling
     "sphinx-gallery==0.22.1", # Builds an HTML version of a Python script and puts it into a gallery
     "sphinx-needs==9.3.0", # Requirements traceability matrices for QA
-    "sphinx-rtd-theme==3.1.0", # Read-The-Docs theme for Sphinx
+    "sphinx-rtd-theme==3.1.1", # Read-The-Docs theme for Sphinx
     "sphinx-test-reports==4.0.0", # sphinx-needs test reports in the STR
     "Sphinx==9.2.0", # central library used to build our docs
     "sphinxcontrib-apidoc==0.6.0", # More easily document our API
