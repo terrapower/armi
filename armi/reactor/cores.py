@@ -95,6 +95,7 @@ class Core(composites.Composite):
         self.xsIndex = {}
         self._lib = None  # placeholder for ISOTXS object
         self.locParams = {}  # location-based parameters
+        self._childType = [assemblies.Assembly]
         # overridden in case.py to include pre-reactor time.
         self.timeOfStart = time.time()
         self.zones = zones.Zones()  # initialize with empty Zones object
