@@ -360,7 +360,12 @@ class Composite(ArmiObject):
         multiplying the number densities within each child Composite by the volume
         of the child Composite and dividing by the total volume of the Composite.
         """
-        volumes = np.array([c.getVolume() / (c.parent.getSymmetryFactor() if c.parent else 1.0) for c in self])  # c x 1
+        # the null case
+        if not nucNames:
+            return np.array([])
+
+        symmetryFactor = self.getSymmetryFactor()
+        volumes = np.array([c.getVolume() / symmetryFactor for c in self])  # c x 1
         totalVol = volumes.sum()
         if totalVol == 0.0:
             # there are no children so no volume or number density

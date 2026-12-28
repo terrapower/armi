@@ -1300,6 +1300,10 @@ class TestMiscMethods(unittest.TestCase):
             :id: T_ARMI_CMP_GET_NDENS0
             :tests: R_ARMI_CMP_GET_NDENS
         """
+        # the null case
+        ndens = self.obj.getNuclideNumberDensities([])
+        self.assertEqual(len(ndens), 0)
+
         ndens = self.obj.getNuclideNumberDensities(["SI", "W"])
         self.assertAlmostEqual(0.0001096, ndens[0], 7)
         self.assertAlmostEqual(0.0000368, ndens[1], 7)
