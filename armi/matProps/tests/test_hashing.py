@@ -38,6 +38,6 @@ class TestHashValues(unittest.TestCase):
         hB = matB.hash()
 
         # NOTE: We cannot check exact hashes, because of OS differences
-        self.assertEqual(len(hA), 40)
-        self.assertEqual(len(hB), 40)
+        self.assertIsInstance(hA, int)
+        self.assertIsInstance(hB, int)
         self.assertNotEqual(hA, hB)
