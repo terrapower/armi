@@ -2143,7 +2143,9 @@ class Core(composites.Composite):
         if dbLoad:
             # reactor.blueprints.assemblies need to be populated this normally happens during
             # blueprint constructAssem. But for DB load, this is not called so it must be here.
+            self.parent.blueprints.fromDB = True
             self.parent.blueprints._prepConstruction(cs)
+            self.parent.blueprints.fromDB = False
         else:
             # set reactor level meshing params
             nonUniformAssems = [Flags.fromStringIgnoreErrors(t) for t in cs[CONF_NON_UNIFORM_ASSEM_FLAGS]]

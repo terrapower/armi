@@ -216,6 +216,7 @@ class Blueprints(yamlize.Object, metaclass=_BlueprintsPluginCollector):
         self.inertNuclides = ordered_set.OrderedSet()
         self.nucsToForceInXsGen = ordered_set.OrderedSet()
         self.elementsToExpand = []
+        self.fromDB = False
         return self
 
     def __init__(self):
@@ -229,6 +230,7 @@ class Blueprints(yamlize.Object, metaclass=_BlueprintsPluginCollector):
         self.assemblies = {}
         self.grids = Grids()
         self.elementsToExpand = []
+        self.fromDB = False
 
     def __repr__(self):
         return f"<{self.__class__.__name__} Assemblies:{len(self.assemDesigns)} Blocks:{len(self.blockDesigns)}>"
@@ -309,17 +311,17 @@ class Blueprints(yamlize.Object, metaclass=_BlueprintsPluginCollector):
             runLog.header("=========== Verifying Assembly Configurations ===========")
             self._checkAssemblyAreaConsistency(cs)
 
-            if not cs[CONF_DETAILED_AXIAL_EXPANSION]:
-                # this is required to set up assemblies so they know how to snap to the reference
-                # mesh. They won't know the mesh to conform to otherwise....
+            if not cs[CONF_DETAILED_AXIAL_EXPANSION] and not self.fromDB:
+                # This is required to set up assemblies so they know how to snap to the reference
+                # mesh. They won't know the mesh to conform to otherwise.
                 axialExpansionChanger.makeAssemsAbleToSnapToUniformMesh(
                     self.assemblies.values(), cs[CONF_NON_UNIFORM_ASSEM_FLAGS]
                 )
 
-            if not cs[CONF_INPUT_HEIGHTS_HOT]:
+            if not cs[CONF_INPUT_HEIGHTS_HOT] and not self.fromDB:
                 runLog.header("=========== Axially expanding all assemblies from Tinput to Thot ===========")
-                # expand axial heights from cold to hot so dims and masses are consistent with
-                # specified component hot temperatures.
+                # Expand axial heights from cold to hot so dims and masses are consistent with specified component hot
+                # temperatures.
                 assemsToSkip = [Flags.fromStringIgnoreErrors(t) for t in cs[CONF_ASSEM_FLAGS_SKIP_AXIAL_EXP]]
                 assemsToExpand = list(
                     a for a in list(self.assemblies.values()) if not any(a.hasFlags(f) for f in assemsToSkip)
