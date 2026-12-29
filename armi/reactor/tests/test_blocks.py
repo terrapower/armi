@@ -1290,12 +1290,19 @@ class TestBlock(unittest.TestCase):
 
         fuelDims = {"Tinput": 25.0, "Thot": 600, "od": 0.76, "id": 0.00, "mult": 127.0}
         newComp = components.Circle("fuel", "UZr", **fuelDims)
+        compGroup = components.ComponentGroup("fuel group")
+        compGroup.add(newComp)
 
         self.block.add(newComp)
         self.assertEqual(numComps + 1, len(self.block.getComponents()))
-
         self.assertIn(newComp, self.block.getComponents())
         self.block.remove(newComp)
+
+        self.block.add(compGroup)
+        self.assertEqual(numComps + 1, len(self.block.getComponents()))
+        self.assertIn(compGroup, self.block.getChildren())
+        self.block.remove(compGroup)
+
         self.assertEqual(numComps, len(self.block.getComponents()))
 
         # Should not be able to add Reactors
