@@ -17,8 +17,10 @@ Class for storing groups of Component objects.
 
 ComponentGroup objects allow grouping of multiple components into a single object for easy reuse.
 """
+
 from armi.reactor.components import Component
 from armi.reactor.composites import Composite
+
 
 class ComponentGroup(Composite):
     """
@@ -29,7 +31,7 @@ class ComponentGroup(Composite):
 
     def __init__(self, name: str):
         """
-        Create a ComponentGroup
+        Create a ComponentGroup.
 
         Parameters
         ----------

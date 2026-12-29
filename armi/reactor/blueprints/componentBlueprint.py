@@ -22,7 +22,7 @@ import yamlize
 
 from armi import materials, runLog
 from armi.nucDirectory import nuclideBases
-from armi.reactor import components, composites
+from armi.reactor import components
 from armi.reactor.flags import Flags
 from armi.utils import densityTools
 
