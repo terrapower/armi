@@ -1043,6 +1043,24 @@ class Block(composites.Composite):
 
         return numPinsByFlag
 
+    def getPinLikeComps(self) -> set[Component]:
+        """Return all Components in this Block that look like they might contain pins.
+
+        Returns
+        -------
+        set[Component]
+            Any Components in this Block that look like they might contain pins.
+        """
+        numPinsByFlag = self.getPinLikeCounts()
+
+        comps = set()
+        for pinLikeCounts in numPinsByFlag.values():
+            for listComps in pinLikeCounts.comps:
+                for comp in listComps:
+                    comps.add(comp)
+
+        return comps
+
     def getPinLocations(self) -> list[grids.IndexLocation]:
         """Produce all the index locations for pins in the block.
 
