@@ -38,7 +38,7 @@ from armi.reactor import (
     grids,
     parameters,
 )
-from armi.reactor.components import Component
+from armi.reactor.components import Component, ComponentGroup
 from armi.reactor.components.basicShapes import Circle
 from armi.reactor.components.complexShapes import Helix
 from armi.reactor.flags import Flags
@@ -116,7 +116,7 @@ class Block(composites.Composite):
         self.p.height = height
         self.p.heightBOL = height
         self.p.orientation = np.array((0.0, 0.0, 0.0))
-        self._childTypes = [components.Component, components.ComponentGroup]
+        self._childTypes = [Component, ComponentGroup]
 
         self.points = []
         self.macros = None
