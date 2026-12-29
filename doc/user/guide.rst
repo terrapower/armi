@@ -22,7 +22,7 @@ nuclear reactor in a tree structure. There are three primary classes to consider
    reactor bits, such as whole reactors, reactor cores, fuel assemblies, or vertical slices of assemblies called
    'blocks'. This is the `Composite` class in Gang of Four. The direct children of a given ``Composite`` object generally must be of the same class. The two exceptions to this are a ``Reactor`` object -- which can contain a single ``Core`` and one
    or more ``ExcoreStructure`` objects -- and a ``Block`` object -- which can contain any number of objects that
-   instatiate the ``Component`` class.
+   instatiate the ``Component`` or ``ComponentGroup`` classes.
 3. The  :py:class:`Component <armi.reactor.components.component.Component>` class represents geometric objects within an
    assembly or block, such as fuel, bond, coolant, ducts, wires, etc. This is the `Leaf` class in Gang of Four.
 
