@@ -56,7 +56,7 @@ class Reactor(composites.Composite):
         self.core = None
         self.excore = ExcoreCollection()
         self.blueprints = blueprints
-        self._childType = [Core, ExcoreStructure]
+        self._childTypes = [Core, ExcoreStructure]
 
     def __getstate__(self):
         """Applies a settings and parent to the reactor and components."""

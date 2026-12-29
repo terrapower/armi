@@ -102,7 +102,7 @@ class TestCompositePattern(unittest.TestCase):
 
         # Allow DummyComposite to be added to block
         b = r.core.getFirstBlock()
-        b._childType.append(DummyComposite)
+        b._childTypes.append(DummyComposite)
         r.core.getFirstBlock().add(self.container)
         lib = nuclearDataIO.isotxs.readBinary(ISOAA_PATH)
         r.core.lib = lib

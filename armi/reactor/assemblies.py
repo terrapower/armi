@@ -78,7 +78,7 @@ class Assembly(composites.Composite):
         self.lastLocationLabel = self.LOAD_QUEUE
         self.p.orientation = np.array((0.0, 0.0, 0.0))
         self.p.ringPosHist = []
-        self._childType = [blocks.Block]
+        self._childTypes = [blocks.Block]
 
     def __repr__(self):
         msg = "<{typeName} Assembly {name} at {loc}>".format(

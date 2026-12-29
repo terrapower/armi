@@ -121,7 +121,7 @@ class Composite(ArmiObject):
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []
-        self._childType = [Composite, Component]
+        self._childTypes = [Composite, Component]
 
     def __setstate__(self, state):
         """Sets the state of this Composite."""
@@ -202,19 +202,19 @@ class Composite(ArmiObject):
 
         if not (issubclass(childType, Composite) or issubclass(childType, Component)):
             raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
-        self._childType.append(childType)
+        self._childTypes.append(childType)
 
     def add(self, obj):
         """Add one new child."""
         if obj in self:
             raise RuntimeError(f"Cannot add {obj} because it has already been added to {self}.")
-        elif not self._childType:
+        elif not self._childTypes:
             self.setChildType(type(obj))
-        if not isinstance(obj, tuple(self._childType)):
+        if not isinstance(obj, tuple(self._childTypes)):
             raise TypeError(
-                f"Attempint to add composite tree object of type {type(obj)}"
+                f"Attemping to add composite tree object of type {type(obj)}"
                 f" to object of type {type(self)} which allows the following"
-                f" types as children: {self._childType}"
+                f" types as children: {self._childTypes}"
             )
         obj.parent = self
         self._children.append(obj)
