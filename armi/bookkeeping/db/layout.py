@@ -149,7 +149,7 @@ class Layout:
         # Used to cache all of the spatial locators so that we can pack them all at
         # once. The benefit here is that the version checking can happen up front and
         # less branching down below
-        self._spatialLocators: List[grids.LocationBase] = []
+        self._spatialLocators: List[grids.IndexLocation] = []
         # set of grid parameters that have been seen in _createLayout. For efficient
         # checks for uniqueness
         self._seenGridParams: Dict[Any, Any] = dict()
@@ -527,7 +527,7 @@ class Layout:
 
 
 def _packLocations(
-    locations: List[grids.LocationBase], minorVersion: int = DB_MINOR
+    locations: List[grids.IndexLocation], minorVersion: int = DB_MINOR
 ) -> Tuple[List[str], List[Tuple[int, int, int]]]:
     """
     Extract information from a location needed to write it to this DB.
@@ -556,7 +556,7 @@ def _packLocations(
 
 
 def _packLocationsV1(
-    locations: List[grids.LocationBase],
+    locations: List[grids.IndexLocation],
 ) -> Tuple[List[str], List[Tuple[int, int, int]]]:
     """Delete when reading v <=3.2 DB's no longer wanted."""
     locTypes = []
@@ -578,7 +578,7 @@ def _packLocationsV1(
 
 
 def _packLocationsV2(
-    locations: List[grids.LocationBase],
+    locations: List[grids.IndexLocation],
 ) -> Tuple[List[str], List[Tuple[int, int, int]]]:
     """Location packing implementation for minor version 3. See module docstring above."""
     locTypes = []
@@ -605,7 +605,7 @@ def _packLocationsV2(
 
 
 def _packLocationsV3(
-    locations: List[grids.LocationBase],
+    locations: List[grids.IndexLocation],
 ) -> Tuple[List[str], List[Tuple[int, int, int]]]:
     """Location packing implementation for minor version 4. See module docstring above."""
     locTypes = []

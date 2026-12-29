@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, List, NoReturn, Optional
 
 import numpy as np
 
-from armi.reactor.grids.locations import IJType, LocationBase
+from armi.reactor.grids.locations import IJType, IndexLocation
 from armi.reactor.grids.structuredGrid import StructuredGrid
 
 if TYPE_CHECKING:
@@ -51,7 +51,7 @@ class AxialGrid(StructuredGrid):
         return []
 
     @staticmethod
-    def locatorInDomain(locator: LocationBase, symmetryOverlap: Optional[bool] = False) -> NoReturn:
+    def locatorInDomain(locator: IndexLocation, symmetryOverlap: Optional[bool] = False) -> NoReturn:
         raise NotImplementedError
 
     @staticmethod

@@ -21,7 +21,6 @@ from armi.reactor.grids.grid import Grid
 from armi.reactor.grids.locations import (
     IJKType,
     IndexLocation,
-    LocationBase,
     MultiIndexLocation,
 )
 
@@ -241,7 +240,7 @@ class StructuredGrid(Grid):
         )
         return "".join(msg)
 
-    def __getitem__(self, ijk: Union[IJKType, List[IJKType]]) -> LocationBase:
+    def __getitem__(self, ijk: Union[IJKType, List[IJKType]]) -> IndexLocation:
         """
         Get a location by (i, j, k) indices. If it does not exist, create a new one and return it.
 

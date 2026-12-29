@@ -25,7 +25,7 @@ import h5py
 import numpy as np
 
 from armi.bookkeeping.db import _getH5File, database, loadOperator
-from armi.bookkeeping.db.database import Database
+from armi.bookkeeping.db.database import Database, Statepoint
 from armi.bookkeeping.db.databaseInterface import DatabaseInterface
 from armi.bookkeeping.db.jaggedArray import JaggedArray
 from armi.reactor import parameters
@@ -997,21 +997,27 @@ class TestSimplestDatabaseItems(unittest.TestCase):
         db.h5db = {k: "fake" for k in keys}
 
         steps = list(db.genTimeSteps())
-        self.assertListEqual(steps, [(0, 0), (0, 1), (1, 0), (1, 1)])
+        expectedCycleNodes = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        states = [Statepoint(c, n) for (c, n) in expectedCycleNodes]
+        self.assertListEqual(steps, states)
 
         # test a case with an EOL time step
         keys = ["c00n00", "c00n01", "c01n00", "c01n01", "c01n01EOL"]
         db.h5db = {k: "fake" for k in keys}
 
         steps = list(db.genTimeSteps())
-        self.assertListEqual(steps, [(0, 0), (0, 1), (1, 0), (1, 1), (1, 1, "EOL")])
+        expectedCycleNodes = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        states = [Statepoint(c, n) for (c, n) in expectedCycleNodes]
+        states.append(Statepoint(1, 1, name="EOL"))
+        self.assertListEqual(steps, states)
 
         # test a case with an error state
         keys = ["c00n03", "c00n03error"]
         db.h5db = {k: "fake" for k in keys}
 
         steps = list(db.genTimeSteps())
-        self.assertListEqual(steps, [(0, 3), (0, 3, "error")])
+        states = [Statepoint(0, 3), Statepoint(0, 3, name="error")]
+        self.assertListEqual(steps, states)
 
         # remove the fake H5 file or the DB cleanup in ARMI's context.py will panic
         db.h5db = None
@@ -1060,35 +1066,37 @@ class TestSimplestDatabaseItems(unittest.TestCase):
         class MockDB:
             """As an optimization, and simplification, a stand-in for needing a second ARMI DB file in the tests."""
 
-            def __init__(self, timeSteps):
+            def __init__(self, timeSteps: tuple):
                 self.versionMajor = 3
                 self.timeSteps = timeSteps
 
             def genTimeStepGroups(self):
-                return [FakeHDF5(t) for t in self.timeSteps]
+                return [FakeHDF5(t) for t in self.genTimeSteps()]
 
             def genTimeSteps(self):
-                return self.timeSteps
+                return list(map(Statepoint.fromDatabaseTuple, self.timeSteps))
 
         # test 0: should just grab the first time node
         db.h5db = FakeHDF5(123)
         db.mergeHistory(MockDB([(0, 0), (0, 1)]), 0, 1)
-        self.assertListEqual(results, [(0, 0)])
+        self.assertListEqual(results, [Statepoint.fromDatabaseTuple((0, 0))])
 
         # test 1: should grab the first 4 of 6 time nodes
         results = []
         db.mergeHistory(MockDB([(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)]), 2, 0)
-        self.assertListEqual(results, [(0, 0), (0, 1), (1, 0), (1, 1)])
+        self.assertListEqual(results, [Statepoint.fromDatabaseTuple(tpl) for tpl in ((0, 0), (0, 1), (1, 0), (1, 1))])
 
         # test 2: should grab the first time node and the error time node
         results = []
         db.mergeHistory(MockDB([(0, 0), (0, 0, "error"), (0, 1)]), 0, 1)
-        self.assertListEqual(results, [(0, 0), (0, 0, "error")])
+        self.assertListEqual(results, [Statepoint.fromDatabaseTuple(tpl) for tpl in ((0, 0), (0, 0, "error"))])
 
         # test 3: should grab all 5 time nodes, including the EOL
         results = []
         db.mergeHistory(MockDB([(0, 0), (0, 1), (1, 0), (1, 1), (1, 1, "EOL")]), 2, 4)
-        self.assertListEqual(results, [(0, 0), (0, 1), (1, 0), (1, 1), (1, 1, "EOL")])
+        self.assertListEqual(
+            results, [Statepoint.fromDatabaseTuple(tpl) for tpl in ((0, 0), (0, 1), (1, 0), (1, 1), (1, 1, "EOL"))]
+        )
 
         # remove the fake H5 file or the DB cleanup in ARMI's context.py will panic
         db.h5db = None

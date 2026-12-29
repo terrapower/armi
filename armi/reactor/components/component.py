@@ -662,34 +662,8 @@ class Component(ArmiObject, metaclass=ComponentType):
         if np.array_equal(byteNucs, self.p.nuclides):
             return np.array(self.p.numberDensities)
 
-        if len(byteNucs) < len(self.p.nuclides) / 10:
-            return self._getNumberDensitiesArray(byteNucs)
-
         nDensDict = dict(zip(self.p.nuclides, self.p.numberDensities))
         return np.array([nDensDict.get(nuc, 0.0) for nuc in byteNucs])
-
-    def _getNumberDensitiesArray(self, byteNucs):
-        """
-        Get number densities using direct array lookup.
-
-        When only a small subset of nuclide number densities are requested, it is likely faster to lookup the index for
-        each nuclide than to recreate the entire dictionary for a lookup.
-
-        Parameters
-        ----------
-        byteNucs : np.ndarray, dtype="S6"
-            List of nuclides for which to retrieve number densities, as encoded byte strings
-        """
-        ndens = np.zeros(len(byteNucs), dtype=np.float64)
-        nuclides = self.p.nuclides
-        numberDensities = self.p.numberDensities
-
-        # if it's just a small subset of nuclides, use np.where for direct index lookup
-        for i, nuc in enumerate(byteNucs):
-            j = np.where(nuclides == nuc)[0]
-            if j.size > 0:
-                ndens[i] = numberDensities[j[0]]
-        return ndens
 
     def _getNdensHelper(self):
         nucs = self.getNuclides()

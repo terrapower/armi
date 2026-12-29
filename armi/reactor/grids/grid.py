@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Dict, Hashable, Iterable, List, Optional, Tupl
 import numpy as np
 
 from armi.reactor import geometry
-from armi.reactor.grids.locations import IJKType, IJType, IndexLocation, LocationBase
+from armi.reactor.grids.locations import IJKType, IJType, IndexLocation
 
 if TYPE_CHECKING:
     from armi.reactor.armiObject import ArmiObject
@@ -167,7 +167,7 @@ class Grid(ABC):
         """Return list of ((i, j, k), IndexLocation) tuples."""
 
     @abstractmethod
-    def locatorInDomain(self, locator: LocationBase, symmetryOverlap: Optional[bool] = False) -> bool:
+    def locatorInDomain(self, locator: IndexLocation, symmetryOverlap: Optional[bool] = False) -> bool:
         """
         Return whether the passed locator is in the domain represented by the Grid.
 
@@ -176,7 +176,7 @@ class Grid(ABC):
 
         Parameters
         ----------
-        locator : LocationBase
+        locator : IndexLocation
             The location to test
         symmetryOverlap : bool, optional
             Whether grid locations along the symmetry line should be considered "in the

@@ -28,6 +28,7 @@ class TestHashValues(unittest.TestCase):
         cls.testDir = os.path.dirname(__file__)
 
     def test_hash(self):
+        """Most basic test of the hash system."""
         testFileA = os.path.join(self.testDir, "testDir1", "a.yaml")
         testFileB = os.path.join(self.testDir, "testMaterialsData", "materialB.yaml")
 
@@ -41,3 +42,19 @@ class TestHashValues(unittest.TestCase):
         self.assertEqual(len(hA), 40)
         self.assertEqual(len(hB), 40)
         self.assertNotEqual(hA, hB)
+
+    def test_consistentHashing(self):
+        """Ensure that the hashes of the same file do not change when reloaded."""
+        testFile = os.path.join(self.testDir, "testDir1", "a.yaml")
+
+        mat1 = armi.matProps.loadMaterial(testFile, False)
+        mat2 = armi.matProps.loadMaterial(testFile, False)
+        mat3 = armi.matProps.loadMaterial(testFile, False)
+
+        hash1 = mat1.hash()
+        hash2 = mat2.hash()
+        hash3 = mat3.hash()
+
+        self.assertEqual(hash1, hash2)
+        self.assertEqual(hash2, hash3)
+        self.assertEqual(hash3, hash1)

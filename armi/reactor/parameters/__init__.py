@@ -162,12 +162,6 @@ Design Considerations
         Also, we need to have :py:class:`Parameter` classes to store this metadata.
     * - There should not be any naming restrictions between different ``Composite`` subclasses.
       - Parameters must be defined or associated with a specific ``ParameterCollection`` subclass.
-    * - PyLint cannot find programming errors related to incorrect strings.
-      - We would like to use methods/functions for controlling state information.
-
-        This also eliminated the possibility of using resource files to define the
-        properties, otherwise we would be mapping names between some resource file and
-        the associated parameter/property definition.
     * - Creating getters and setters for every parameter would be overwhelming and
         unsustainable.
       - We will use Python descriptors, which have *most* of the functionality used in

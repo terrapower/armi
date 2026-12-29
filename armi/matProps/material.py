@@ -15,6 +15,7 @@
 """How matProps defines a material class."""
 
 import hashlib
+from io import BytesIO
 from pathlib import Path
 
 from ruamel.yaml import YAML
@@ -181,18 +182,15 @@ class MatPropsMaterial:
         """
         # Set class attr
         self.YAML_PATH = yamlPath
-        # load the file path
-        y = YAML(pure=True)
-        node = y.load(Path(yamlPath))
+
+        # load the file path, and takes its SHA1 hash
+        raw = Path(yamlPath).read_bytes()
+        y = YAML(typ="safe", pure=False)
+        node = y.load(BytesIO(raw))
+        self._sha1 = hashlib.sha1(raw).hexdigest()
 
         # grab the material name from the file name
         self.name = MatPropsMaterial.getMatNameFromYamlPath(yamlPath)
-
-        # Generate SHA1 value and set data member
-        sha1 = hashlib.sha1()
-        with open(yamlPath, "rb") as materialFile:
-            sha1.update(materialFile.read())
-        self._sha1 = sha1.hexdigest()
 
         # build the material, from the file
         self.dataCheckMaterialFile(yamlPath, node)

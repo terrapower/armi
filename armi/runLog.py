@@ -415,9 +415,9 @@ def closeAndConcatenateMpiLogs():
     if context.MPI_RANK == 0:
         try:
             concatenateLogs()
-        except OSError as ee:
+        except Exception as err:
             # Save the error for printing. Do not do any error handling until the worker ranks are collected.
-            concatErr = ee
+            concatErr = err
 
     # Add another synchronization point so the worker ranks/logs wait on the primary rank to finish concatenation.
     if context.MPI_SIZE > 1:

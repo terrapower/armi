@@ -19,7 +19,7 @@ import unittest
 
 from ruamel.yaml import YAML
 
-from armi import getPluginManagerOrFail, settings, tests
+from armi import getPluginManagerOrFail, settings
 from armi.physics import neutronics
 from armi.physics.neutronics.const import CONF_CROSS_SECTION
 from armi.physics.neutronics.settings import (
@@ -37,7 +37,7 @@ from armi.physics.neutronics.settings import (
 )
 from armi.settings import caseSettings, settingsValidation
 from armi.settings.fwSettings.globalSettings import CONF_RUN_TYPE
-from armi.testing import TestPlugin
+from armi.testing import TestPlugin, getEmptyHexReactor
 from armi.utils import directoryChangers
 
 XS_EXAMPLE = """AA:
@@ -107,13 +107,13 @@ class TestNeutronicsReactor(unittest.TestCase):
 
     def test_kineticsParameterAssignment(self):
         """Test that the delayed neutron fraction and precursor decay constants are applied from settings."""
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         self.assertIsNone(r.core.p.beta)
         self.assertIsNone(r.core.p.betaComponents)
         self.assertIsNone(r.core.p.betaDecayConstants)
 
         # Test that the group-wise beta and decay constants are assigned together given that they are the same length.
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         cs = self.__getModifiedSettings(customSettings={"beta": [0.0] * 6, "decayConstants": [1.0] * 6})
         dbLoad = False
         getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
@@ -123,7 +123,7 @@ class TestNeutronicsReactor(unittest.TestCase):
         self.assertListEqual(list(r.core.p.betaDecayConstants), cs["decayConstants"])
 
         # Test the assignment of total beta as a float
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         cs = self.__getModifiedSettings(customSettings={"beta": 0.00670})
         getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
         self.assertEqual(r.core.p.beta, cs["beta"])
@@ -131,7 +131,7 @@ class TestNeutronicsReactor(unittest.TestCase):
         self.assertIsNone(r.core.p.betaDecayConstants)
 
         # Test that nothing is assigned if the beta is specified as a list without a corresponding decay constants list.
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         cs = self.__getModifiedSettings(
             customSettings={
                 "beta": [0.0] * 6,
@@ -144,7 +144,7 @@ class TestNeutronicsReactor(unittest.TestCase):
 
         # Test that 1 group beta components and decay constants can be assigned. Since beta is a list, ensure that it's
         # assigned to the `betaComponents` parameter.
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         cs = self.__getModifiedSettings(
             customSettings={"beta": [0.0], "decayConstants": [1.0]},
         )
@@ -154,7 +154,7 @@ class TestNeutronicsReactor(unittest.TestCase):
         self.assertListEqual(list(r.core.p.betaDecayConstants), cs["decayConstants"])
 
         # Test that decay constants are not assigned without a corresponding group-wise beta input.
-        r = tests.getEmptyHexReactor()
+        r = getEmptyHexReactor()
         cs = self.__getModifiedSettings(customSettings={"decayConstants": [1.0] * 6})
         getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
         self.assertIsNone(r.core.p.beta)
@@ -163,20 +163,16 @@ class TestNeutronicsReactor(unittest.TestCase):
 
         # Test that decay constants are not assigned without a corresponding group-wise beta input. This also
         # demonstrates that the total beta is still assigned.
-        r = tests.getEmptyHexReactor()
-        cs = self.__getModifiedSettings(
-            customSettings={"decayConstants": [1.0] * 6, "beta": 0.0},
-        )
+        r = getEmptyHexReactor()
+        cs = self.__getModifiedSettings(customSettings={"decayConstants": [1.0] * 6, "beta": 0.0})
         getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
         self.assertEqual(r.core.p.beta, cs["beta"])
         self.assertIsNone(r.core.p.betaComponents)
         self.assertIsNone(r.core.p.betaDecayConstants)
 
         # Test the demonstrates that None values are acceptable and that nothing is assigned.
-        r = tests.getEmptyHexReactor()
-        cs = self.__getModifiedSettings(
-            customSettings={"decayConstants": None, "beta": None},
-        )
+        r = getEmptyHexReactor()
+        cs = self.__getModifiedSettings(customSettings={"decayConstants": None, "beta": None})
         getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
         self.assertEqual(r.core.p.beta, cs["beta"])
         self.assertIsNone(r.core.p.betaComponents)
@@ -184,7 +180,7 @@ class TestNeutronicsReactor(unittest.TestCase):
 
         # Test that an error is raised if the decay constants and group-wise beta are inconsistent sizes
         with self.assertRaises(ValueError):
-            r = tests.getEmptyHexReactor()
+            r = getEmptyHexReactor()
             cs = self.__getModifiedSettings(
                 customSettings={"decayConstants": [1.0] * 6, "beta": [0.0]},
             )
@@ -192,7 +188,7 @@ class TestNeutronicsReactor(unittest.TestCase):
 
         # Test that an error is raised if the decay constants and group-wise beta are inconsistent sizes
         with self.assertRaises(ValueError):
-            r = tests.getEmptyHexReactor()
+            r = getEmptyHexReactor()
             cs = self.__getModifiedSettings(customSettings={"decayConstants": [1.0] * 6, "beta": [0.0] * 5})
             getPluginManagerOrFail().hook.onProcessCoreLoading(core=r.core, cs=cs, dbLoad=dbLoad)
 

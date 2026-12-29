@@ -47,16 +47,6 @@ Provide access to fundamental nuclide information to be used throughout the fram
     * ``byMcnpId`` (keyed by MCNP ID, e.g., ``92235``)
     * ``byAAAZZZSId`` (keyed by AAAZZZS, e.g., ``2350920``)
 
-The nuclide class structure is outlined :ref:`here <nuclide-bases-class-diagram>`.
-
-.. _nuclide-bases-class-diagram:
-
-.. pyreverse:: armi.nucDirectory.nuclideBases
-    :align: center
-    :width: 75%
-
-    Class inheritance diagram for :py:class:`INuclide`.
-
 Examples
 --------
 >>> r = Reactor("ExampleReactor", bp)

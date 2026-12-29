@@ -77,7 +77,6 @@ from armi.reactor.grids.hexagonal import COS30, SIN30, TRIANGLES_IN_HEXAGON, Hex
 from armi.reactor.grids.locations import (
     CoordinateLocation,
     IndexLocation,
-    LocationBase,
     MultiIndexLocation,
     addingIsValid,
 )

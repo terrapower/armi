@@ -302,7 +302,7 @@ class ArmiObject(metaclass=ArmiObjectModelTypeABC):
         The state variables
     spatialGrid : grids.Grid
         The spatial grid that this object contains
-    spatialLocator : grids.LocationBase
+    spatialLocator : grids.IndexLocation
         The location of this object in its parent grid, or global space
 
     See Also

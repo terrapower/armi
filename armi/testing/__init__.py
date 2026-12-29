@@ -58,13 +58,22 @@ from armi.testing.singleBlocks import (  # noqa: F401
     buildSimpleFuelHexBlockNegativeArea,
 )
 
-TEST_ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests"))
-TESTING_ROOT = os.path.dirname(os.path.abspath(__file__))
+TESTING_ROOT = os.path.dirname(os.path.abspath(__file__))  # path to this dir; for getting test file paths
 _ARMI_RUN_DIR = os.path.join(TESTING_ROOT, "reactors", "sodiumHexReactor")
 ARMI_RUN_PATH = os.path.join(_ARMI_RUN_DIR, "armiRun.yaml")
 COMPXS_PATH = os.path.join(TESTING_ROOT, "resources", "COMPXS.ascii")
 ISOAA_PATH = os.path.join(TESTING_ROOT, "resources", "ISOAA")
 _TEST_REACTORS = {}  # dictionary of pickled string of test reactors (for fast caching)
+# These files are needed to run the data_model ipython notebook, which is done in test_historyTracker, and when building
+# the docs.
+__test_root = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests"))
+TUTORIAL_FILES = [
+    os.path.join(TESTING_ROOT, "reactors", "anl-afci-177", "anl-afci-177-blueprints.yaml"),
+    os.path.join(TESTING_ROOT, "reactors", "anl-afci-177", "anl-afci-177-coreMap.yaml"),
+    os.path.join(TESTING_ROOT, "reactors", "anl-afci-177", "anl-afci-177-fuelManagement.py"),
+    os.path.join(TESTING_ROOT, "reactors", "anl-afci-177", "anl-afci-177.yaml"),
+    os.path.join(__test_root, "tutorials", "data_model.ipynb"),
+]
 
 
 def loadTestReactor(inputFilePath=_ARMI_RUN_DIR, customSettings=None, inputFileName="armiRun.yaml", useCache=True):
