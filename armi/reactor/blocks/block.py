@@ -80,6 +80,8 @@ class Block(composites.Composite):
         """
         Builds a new ARMI block.
 
+        Parameters
+        ----------
         name : str
             The name of this block
         height : float, optional
@@ -89,7 +91,7 @@ class Block(composites.Composite):
         self.p.height = height
         self.p.heightBOL = height
         self.p.orientation = np.array((0.0, 0.0, 0.0))
-        self._childTypes = [components.Component]
+        self._childTypes = [components.Component, components.ComponentGroup]
 
         self.points = []
         self.macros = None

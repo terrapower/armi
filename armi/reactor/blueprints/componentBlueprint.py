@@ -201,7 +201,7 @@ class ComponentBlueprint(yamlize.Object):
         shape = self.shape.lower().strip()
         if shape == COMPONENT_GROUP_SHAPE:
             group = blueprint.componentGroups[self.name]
-            constructedObject = composites.Composite(self.name)
+            constructedObject = components.ComponentGroup(self.name)
             for groupedComponent in group:
                 componentDesign = blueprint.componentDesigns[groupedComponent.name]
                 component = componentDesign.construct(blueprint, {}, inputHeightsConsideredHot)
