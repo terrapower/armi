@@ -1,4 +1,4 @@
-# Copyright 2019 TerraPower, LLC
+# Copyright 2026 TerraPower, LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,11 +13,9 @@
 # limitations under the License.
 
 """
-The generic Block base class. This is meant to be the basis of all Blocks you use in your modeling. ARMI encourages you
-to build your own subclass of an ARMI Block type, to simplify your reactor blueprints.
+Class for storing groups of Component objects.
 
-Blocks are axial chunks of assemblies. They contain most of the state variables, including power, flux, and homogenized
-number densities. Blocks are further divided into components.
+ComponentGroup objects allow grouping of multiple components into a single object for easy reuse.
 """
 from armi.reactor.components import Component
 from armi.reactor.composites import Composite
