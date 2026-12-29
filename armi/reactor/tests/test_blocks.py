@@ -1308,7 +1308,7 @@ class TestBlock(unittest.TestCase):
 
         # Should not be able to add Reactors
         with self.assertRaises(TypeError):
-            r = tests.getEmptyHexReactor()
+            r = getEmptyHexReactor()
             self.block.add(r)
         # Nor a core
         with self.assertRaises(TypeError):
