@@ -1316,7 +1316,7 @@ class TestBlock(unittest.TestCase):
 
             c = Core("test core")
             self.block.add(c)
-        # Nor assemblies (?)
+        # Nor assemblies
         with self.assertRaises(TypeError):
             from armi.reactor.assemblies import Assembly
 

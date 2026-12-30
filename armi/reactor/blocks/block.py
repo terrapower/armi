@@ -116,7 +116,7 @@ class Block(composites.Composite):
         self.p.height = height
         self.p.heightBOL = height
         self.p.orientation = np.array((0.0, 0.0, 0.0))
-        self._childTypes = [Component, ComponentGroup]
+        self._childTypes = {Component, ComponentGroup}
 
         self.points = []
         self.macros = None

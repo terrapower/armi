@@ -118,7 +118,7 @@ class Composite(ArmiObject):
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []
-        self._childTypes = [Composite, Component]
+        self._childTypes = {Composite, Component}
 
     def __setstate__(self, state):
         """Sets the state of this Composite."""
@@ -197,7 +197,7 @@ class Composite(ArmiObject):
         """
         if not (issubclass(childType, Composite) or issubclass(childType, Component)):
             raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
-        self._childTypes.append(childType)
+        self._childTypes.add(childType)
 
     def add(self, obj):
         """Add one new child."""
