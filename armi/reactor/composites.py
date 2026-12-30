@@ -60,9 +60,7 @@ from armi.reactor import parameters
 from armi.reactor.armiObject import ArmiObject
 from armi.reactor.flags import TypeSpec
 from armi.utils import tabulate, units
-
-if TYPE_CHECKING:
-    from armi.reactor.components.component import Component
+from armi.reactor.components.component import Component
 
 
 class Composite(ArmiObject):
@@ -116,7 +114,6 @@ class Composite(ArmiObject):
     _children: list["ArmiObject"]
 
     def __init__(self, name):
-        from armi.reactor.components.component import Component
 
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
@@ -198,8 +195,6 @@ class Composite(ArmiObject):
             Certain invoking classes may restrict what is a valid childType. For example, a `Reactor` object
             should only contain a `Core` object, and nothing should contain a `Reactor` object.
         """
-        from armi.reactor.components.component import Component
-
         if not (issubclass(childType, Composite) or issubclass(childType, Component)):
             raise ValueError(f"Child of Composite must be a Composite or a Component, not a {childType}")
         self._childTypes.append(childType)
