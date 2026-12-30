@@ -32,6 +32,8 @@ from armi.nucDirectory.nuclideBases import NuclideBases
 from armi.nuclearDataIO import xsCollections
 from armi.nuclearDataIO.cccc import isotxs
 from armi.physics.neutronics import GAMMA, NEUTRON
+from armi.reactor.cores import Core
+from armi.reactor.assemblies import Assembly
 from armi.reactor import blocks, blueprints, components, geometry, grids
 from armi.reactor.blueprints.tests.test_blockBlueprints import FULL_BP
 from armi.reactor.components import basicShapes, complexShapes
@@ -1291,14 +1293,13 @@ class TestBlock(unittest.TestCase):
 
         fuelDims = {"Tinput": 25.0, "Thot": 600, "od": 0.76, "id": 0.00, "mult": 127.0}
         newComp = components.Circle("fuel", "UZr", **fuelDims)
-        compGroup = components.ComponentGroup("fuel group")
-        compGroup.add(newComp)
-
         self.block.add(newComp)
         self.assertEqual(numComps + 1, len(self.block.getComponents()))
         self.assertIn(newComp, self.block.getComponents())
         self.block.remove(newComp)
 
+        compGroup = components.ComponentGroup("fuel group")
+        compGroup.add(newComp)
         self.block.add(compGroup)
         self.assertEqual(numComps + 1, len(self.block.getComponents()))
         self.assertIn(compGroup, self.block.getChildren())
@@ -1312,14 +1313,10 @@ class TestBlock(unittest.TestCase):
             self.block.add(r)
         # Nor a core
         with self.assertRaises(TypeError):
-            from armi.reactor.cores import Core
-
             c = Core("test core")
             self.block.add(c)
         # Nor assemblies
         with self.assertRaises(TypeError):
-            from armi.reactor.assemblies import Assembly
-
             a = Assembly("dummy")
             self.block.add(a)
 
