@@ -1228,19 +1228,19 @@ class TestCartesianReactor(TestReactor):
         # then add the core again without any errors
         self.r.remove(c)
         self.r.remove(core)
-        assert not self.r._children
+        self.assertFalse(self.r._children)
         self.r.add(core)
 
         # We should also able to add ex core structures
         # First check that the excore attribute is empty,
         # Add some excores without errors and ensure the excore is added as
         # necessary, then remove the excore and recheck
-        assert not self.r.excore
+        self.assertFalse(self.r.excore)
         excore = ExcoreStructure("test")
         self.r.add(excore)
         assert len(self.r.excore) == 1
         self.r.remove(excore)
-        assert not self.r.excore
+        self.assertFalse(self.r.excore)
 
         # An assembly should not be able to be added
         with self.assertRaises(TypeError):
