@@ -2110,7 +2110,7 @@ class Core(composites.Composite):
             fuelBottoms.append(fuelHeightInCm)
         return lowestFuelHeightInCm
 
-    def processLoading(self, cs, dbLoad: bool = False):
+    def processLoading(self, cs, dbLoad: bool = False, restart: bool = False):
         """
         After nuclide densities are loaded, this goes through and prepares the reactor.
 
@@ -2143,7 +2143,9 @@ class Core(composites.Composite):
         if dbLoad:
             # reactor.blueprints.assemblies need to be populated this normally happens during
             # blueprint constructAssem. But for DB load, this is not called so it must be here.
+            self.parent.blueprints.fromDB = restart
             self.parent.blueprints._prepConstruction(cs)
+            self.parent.blueprints.fromDB = False
         else:
             # set reactor level meshing params
             nonUniformAssems = [Flags.fromStringIgnoreErrors(t) for t in cs[CONF_NON_UNIFORM_ASSEM_FLAGS]]
