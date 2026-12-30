@@ -92,7 +92,7 @@ from armi.reactor.blueprints import isotopicOptions
 from armi.reactor.blueprints.assemblyBlueprint import AssemblyKeyedList
 from armi.reactor.blueprints.blockBlueprint import BlockKeyedList
 from armi.reactor.blueprints.componentBlueprint import (
-    ComponentGroups,
+    ComponentGroupsKeyedList,
     ComponentKeyedList,
 )
 from armi.reactor.blueprints.gridBlueprint import Grids, Triplet
@@ -197,7 +197,7 @@ class Blueprints(yamlize.Object, metaclass=_BlueprintsPluginCollector):
     systemDesigns = yamlize.Attribute(key="systems", type=Systems, default=None)
     gridDesigns = yamlize.Attribute(key="grids", type=Grids, default=None)
     componentDesigns = yamlize.Attribute(key="components", type=ComponentKeyedList, default=None)
-    componentGroups = yamlize.Attribute(key="component groups", type=ComponentGroups, default=None)
+    componentGroups = yamlize.Attribute(key="component groups", type=ComponentGroupsKeyedList, default=None)
 
     # These are used to set up new attributes that come from plugins.
     _resolveFunctions = []
