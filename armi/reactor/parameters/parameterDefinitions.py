@@ -421,8 +421,9 @@ class Parameter:
 
             def paramSetter(p_self, value):
                 self.assigned = SINCE_ANYTHING
-                p_self.assigned = SINCE_ANYTHING
-                setattr(p_self, self.fieldName, value)
+                # Performance: use the default setattr instead of the custom one in ParamCollections, to avoid the loop.
+                object.__setattr__(p_self, "assigned", SINCE_ANYTHING)
+                object.__setattr__(p_self, self.fieldName, value)
 
         elif setter is None:
 
