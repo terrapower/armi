@@ -32,11 +32,11 @@ from armi.nucDirectory.nuclideBases import NuclideBases
 from armi.nuclearDataIO import xsCollections
 from armi.nuclearDataIO.cccc import isotxs
 from armi.physics.neutronics import GAMMA, NEUTRON
-from armi.reactor.cores import Core
-from armi.reactor.assemblies import Assembly
 from armi.reactor import blocks, blueprints, components, geometry, grids
+from armi.reactor.assemblies import Assembly
 from armi.reactor.blueprints.tests.test_blockBlueprints import FULL_BP
 from armi.reactor.components import basicShapes, complexShapes
+from armi.reactor.cores import Core
 from armi.reactor.flags import Flags
 from armi.reactor.grids.cartesian import CartesianGrid
 from armi.testing import (

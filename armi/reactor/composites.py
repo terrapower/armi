@@ -44,7 +44,6 @@ import itertools
 import operator
 import timeit
 from typing import (
-    TYPE_CHECKING,
     Callable,
     Iterator,
     List,
@@ -58,9 +57,9 @@ from armi import context, runLog
 from armi.nucDirectory import nuclideBases
 from armi.reactor import parameters
 from armi.reactor.armiObject import ArmiObject
+from armi.reactor.components.component import Component
 from armi.reactor.flags import TypeSpec
 from armi.utils import tabulate, units
-from armi.reactor.components.component import Component
 
 
 class Composite(ArmiObject):
@@ -114,7 +113,6 @@ class Composite(ArmiObject):
     _children: list["ArmiObject"]
 
     def __init__(self, name):
-
         ArmiObject.__init__(self, name)
         self.childrenByLocator = {}
         self._children = []

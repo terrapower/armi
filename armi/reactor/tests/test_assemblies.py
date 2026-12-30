@@ -459,6 +459,12 @@ class TestAssembly(unittest.TestCase):
             self.assertIs(c.parent, self.assembly)
 
     def test_add(self):
+        """Test that only blocks may be added to an Assembly object.
+
+        .. test:: Validate that only blocks may be added to an assembly object
+            :id: T_ARMI_ASSEM_BLOCKS_ADD
+            :tests: R_ARMI_ASSEM_BLOCKS
+        """
         a = buildEmptyHexAssembly(1, 1)
 
         # Verify blocks of the right type can be successufully added to an Assembly
