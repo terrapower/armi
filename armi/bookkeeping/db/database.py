@@ -780,7 +780,9 @@ class Database:
         # Reload the file in append mode and continue on our merry way
         self.h5db = h5py.File(self._fullPath, "r+")
 
-    def load(self, cycle, node, cs=None, bp=None, statePointName=None, allowMissing=False, handleInvalids=True):
+    def load(
+        self, cycle, node, cs=None, bp=None, statePointName=None, allowMissing=False, handleInvalids=True, restart=False
+    ):
         """Load a new reactor from a DB at (cycle, node).
 
         Case settings and blueprints can be provided, or read from the database. Providing  can be useful for snapshot
@@ -813,6 +815,8 @@ class Database:
             with undefined parameters. Default False.
         handleInvalids : bool
             Whether to check for invalid settings. Default True.
+        restart : bool
+            Are we loading this DB for a restart run? Default False.
 
         Returns
         -------
@@ -848,7 +852,7 @@ class Database:
             self._assignBlueprintsParams(bp, groupedComps)
 
         # stitch together
-        self._compose(iter(comps), cs)
+        self._compose(iter(comps), cs, restart=restart)
 
         # also, make sure to update the global serial number so we don't reuse a number
         parameterCollections.GLOBAL_SERIAL_NUM = max(parameterCollections.GLOBAL_SERIAL_NUM, layout.serialNum.max())
@@ -971,7 +975,7 @@ class Database:
                     expandElementals(mat, blueprints)
                     comp.clearCache()
 
-    def _compose(self, comps, cs, parent=None):
+    def _compose(self, comps, cs, parent=None, restart=False):
         """Given a flat collection of all of the ArmiObjects in the model, reconstitute the hierarchy."""
         comp, _, numChildren, location, locationType = next(comps)
 
@@ -1011,7 +1015,7 @@ class Database:
         children = []
 
         for _ in range(numChildren):
-            child = self._compose(comps, cs, parent=comp)
+            child = self._compose(comps, cs, parent=comp, restart=restart)
             children.append(child)
             if isinstance(child, Component):
                 childComponents[child.name] = child
@@ -1023,7 +1027,7 @@ class Database:
             comp.add(child)
 
         if isinstance(comp, Core):
-            comp.processLoading(cs, dbLoad=True)
+            comp.processLoading(cs, dbLoad=True, restart=restart)
         elif isinstance(comp, Assembly):
             comp.calculateZCoords()
         elif isinstance(comp, Component):
