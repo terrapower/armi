@@ -2278,10 +2278,7 @@ class TestHexBlock(unittest.TestCase):
                     locs.remove(l)
             else:
                 locs.remove(c.spatialLocator)
-        self.assertFalse(
-            locs,
-            msg="Some clad locations were not found but returned by getPinLocations",
-        )
+        self.assertFalse(locs, msg="Some clad locations were not found but returned by getPinLocations")
 
     def test_getPinLikeCounts(self):
         """Basic tests of Block.getPinLikeCounts."""
@@ -2294,12 +2291,6 @@ class TestHexBlock(unittest.TestCase):
         counts = b.getPinLikeCounts()
         self.assertEqual(len(counts), 0)
 
-        # a HexBlock with 169 fuel pins
-        counts = self.hexBlock.getPinLikeCounts()
-        self.assertEqual(len(counts), 2)
-        self.assertEqual(counts[Flags.WIRE].count, 169)
-        self.assertEqual(counts[Flags.CLAD].count, 169)
-
         # a Block with one pin
         b = blocks.Block("testBlock")
         fuel = components.Circle("fuel", "UZr", Tinput=25, Thot=600, od=0.76, id=0.0, mult=1)
@@ -2307,6 +2298,34 @@ class TestHexBlock(unittest.TestCase):
         counts = b.getPinLikeCounts()
         self.assertEqual(len(counts), 1)
         self.assertEqual(counts[Flags.FUEL].count, 1)
+
+        # a HexBlock with 169 fuel pins
+        counts = self.hexBlock.getPinLikeCounts()
+        self.assertEqual(len(counts), 2)
+        self.assertEqual(counts[Flags.WIRE].count, 169)
+        self.assertEqual(counts[Flags.CLAD].count, 169)
+
+    def test_getPinLikeComps(self):
+        """Basic tests of Block.getPinLikeComps."""
+        # test some null cases
+        b = blocks.Block("testBlock")
+        comps = b.getPinLikeComps()
+        self.assertEqual(len(comps), 0)
+
+        # a Block with one pin in one component
+        b = blocks.Block("testBlock")
+        fuel = components.Circle("fuel", "UZr", Tinput=25, Thot=600, od=0.76, id=0.0, mult=1)
+        b.add(fuel)
+        comps = b.getPinLikeComps()
+        self.assertEqual(len(comps), 1)
+        self.assertIn("fuel", str(comps))
+
+        # a HexBlock with 169 fuel pins in two components
+        comps = self.hexBlock.getPinLikeComps()
+        self.assertEqual(len(comps), 2)
+        s = str(comps)
+        self.assertIn("clad", s)
+        self.assertIn("wire", s)
 
     def test_getPinCoordsAndLocsAgree(self):
         """Ensure consistency in ordering of pin locations and coordinates."""
