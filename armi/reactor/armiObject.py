@@ -19,8 +19,8 @@ calls `ArmiObject`.
 This follows the principles of the `Composite Design Pattern <https://en.wikipedia.org/wiki/Composite_pattern>`_ to
 allow the construction of a part/whole hierarchy representing a physical nuclear reactor in a tree strucutre. The
 `ArmiObject` class defines a shared abstract interface to other child classes (this is the `Component` class in the
-`Composite design pattern <https://refactoring.guru/design-patterns/composite>`_). This design was chosen because of the close analogy
-of the model to the physical nature of nuclear reactors.
+`Composite design pattern <https://refactoring.guru/design-patterns/composite>`_). This design was chosen because of the
+close analogy of the model to the physical nature of nuclear reactors.
 
 See Also
 --------
