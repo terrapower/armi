@@ -53,6 +53,7 @@ from armi.testing import (
 from armi.utils import densityTools, hexagon, units
 from armi.utils.directoryChangers import TemporaryDirectoryChanger
 from armi.utils.units import ASCII_LETTER_A, ASCII_LETTER_Z, MOLES_PER_CC_TO_ATOMS_PER_BARN_CM, ASCII_LETTER_a
+from armi.testing.singleAssemblies import buildMixedThreePinAssembly
 
 
 def getComponentData(component):
@@ -2271,6 +2272,14 @@ class TestHexBlock(unittest.TestCase):
         for l in locs:
             self.assertIs(l.grid, self.hexBlock.spatialGrid)
 
+        ## Test a multipin block
+        a = buildMixedThreePinAssembly()
+        b = a[2]
+        # While this assertion passes, it is analogous to `test_getPinLikeComps_MultiPin`. It returns all the locations
+        # that contain components that look like pins, but doesn't actually tell you what the pins are. The former is
+        # useful indeed, but the latter is missing.
+        self.assertEqual(len(b.getPinLocations()), 7)
+
         # Check all clad components are represented
         for c in self.hexBlock.getChildrenWithFlags(Flags.CLAD):
             if isinstance(c.spatialLocator, grids.MultiIndexLocation):
@@ -2304,6 +2313,35 @@ class TestHexBlock(unittest.TestCase):
         self.assertEqual(len(counts), 2)
         self.assertEqual(counts[Flags.WIRE].count, 169)
         self.assertEqual(counts[Flags.CLAD].count, 169)
+
+    def test_getPinLikeCounts_MultiPin(self):
+        """Illustrates a potential deficiency for the implementation of getPinLikeCounts."""
+        a = buildMixedThreePinAssembly()
+        # grab the first fuel block with multiple pin comps in it
+        b = a[2]
+        # there are three pins; since there are 3 "pin-like" flags, it happens to correctly capture
+        # the number of pins. If none of the pins had wires, then this would return 2 and be incorrect.
+        self.assertEqual(len(b.getPinLikeCounts()), 3)
+
+        a = buildMixedPinAssembly()
+        # grab the first fuel block with multiple pin comps in it
+        b = a[2]
+        # this returns 3 and there are only 2 pins, so the assertion fails.
+        self.assertEqual(len(b.getPinLikeCounts()), 2)
+
+    def test_getPinLikeComps_MultiPin(self):
+        """These are correct, but is only partially useful imo. It grabs all of the components that "look" like they
+        are a part of pins, but doesn't actually tell you what the pins are.
+        """
+        a = buildMixedThreePinAssembly()
+        # grab the first fuel block with multiple pin comps in it
+        b = a[2]
+        self.assertEqual(len(b.getPinLikeComps()), 7)
+
+        a = buildMixedPinAssembly()
+        # grab the first fuel block with multiple pin comps in it
+        b = a[2]
+        self.assertEqual(len(b.getPinLikeComps()), 5)
 
     def test_getPinLikeComps(self):
         """Basic tests of Block.getPinLikeComps."""
