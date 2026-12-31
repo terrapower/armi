@@ -38,7 +38,7 @@ from armi.reactor import (
     grids,
     parameters,
 )
-from armi.reactor.components import Component
+from armi.reactor.components import Component, ComponentGroup
 from armi.reactor.components.basicShapes import Circle
 from armi.reactor.components.complexShapes import Helix
 from armi.reactor.flags import Flags
@@ -85,7 +85,7 @@ class PinLikeCount:
 
 class Block(composites.Composite):
     """
-    An axial slice of an assembly.
+    An axial slice of an assembly containing individual assembly components (i.e. fuel, cladding, coolant, etc.).
 
     Blocks are Composite objects with extra parameter bindings, and utility methods that let them
     play nicely with their containing Assembly.
@@ -105,6 +105,8 @@ class Block(composites.Composite):
         """
         Builds a new ARMI block.
 
+        Parameters
+        ----------
         name : str
             The name of this block
         height : float, optional
@@ -114,6 +116,7 @@ class Block(composites.Composite):
         self.p.height = height
         self.p.heightBOL = height
         self.p.orientation = np.array((0.0, 0.0, 0.0))
+        self._childTypes = {Component, ComponentGroup}
 
         self.points = []
         self.macros = None

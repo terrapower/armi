@@ -22,7 +22,7 @@ import yamlize
 
 from armi import materials, runLog
 from armi.nucDirectory import nuclideBases
-from armi.reactor import components, composites
+from armi.reactor import components
 from armi.reactor.flags import Flags
 from armi.utils import densityTools
 
@@ -201,7 +201,7 @@ class ComponentBlueprint(yamlize.Object):
         shape = self.shape.lower().strip()
         if shape == COMPONENT_GROUP_SHAPE:
             group = blueprint.componentGroups[self.name]
-            constructedObject = composites.Composite(self.name)
+            constructedObject = components.ComponentGroup(self.name)
             for groupedComponent in group:
                 componentDesign = blueprint.componentDesigns[groupedComponent.name]
                 component = componentDesign.construct(blueprint, {}, inputHeightsConsideredHot)
@@ -465,7 +465,7 @@ class GroupedComponent(yamlize.Object):
     mult = yamlize.Attribute(type=float)
 
 
-class ComponentGroup(yamlize.KeyedList):
+class ComponentGroupKeyedList(yamlize.KeyedList):
     """
     A single component group containing multiple GroupedComponents.
 
@@ -483,15 +483,15 @@ class ComponentGroup(yamlize.KeyedList):
     item_type = GroupedComponent
 
 
-class ComponentGroups(yamlize.KeyedList):
+class ComponentGroupsKeyedList(yamlize.KeyedList):
     """
     A list of component groups.
 
     This is used in the top-level blueprints file.
     """
 
-    key_attr = ComponentGroup.group_name
-    item_type = ComponentGroup
+    key_attr = ComponentGroupKeyedList.group_name
+    item_type = ComponentGroupKeyedList
 
 
 # This import-time magic requires all possible components be imported before this module imports. The intent was to make
