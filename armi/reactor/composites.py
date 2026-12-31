@@ -17,9 +17,9 @@ Implementation of the `Composite` base class used to define top-level reactor "c
 
 This follows the principles of the `Composite Design Pattern <https://en.wikipedia.org/wiki/Composite_pattern>`_ to
 allow the construction of a part/whole hierarchy representing a physical nuclear reactor in a tree strucutre. The
-`Composite` class implements the 'whole' aspect of the part/whole hierarchy (this is the `Composite` class in
-`Gang of Four <https://en.wikipedia.org/wiki/Design_Patterns>`_). The `Composite` has method represents parts of the
-reactor that contain other parts within them, such as the core, a fuel assembly, or an individual slice of a fuel
+`Composite` class implements the 'whole' aspect of the part/whole hierarchy (this is the `Composite` class in `Composite
+design pattern <https://refactoring.guru/design-patterns/composite>`_). The `Composite` has method represents parts of
+the reactor that contain other parts within them, such as the core, a fuel assembly, or an individual slice of a fuel
 assembly called a block.
 
 A `Composite` object acts somewhat like a list: they can be indexed, iterated over, appended, extended, inserted, etc.
